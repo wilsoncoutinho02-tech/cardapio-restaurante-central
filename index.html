@@ -343,7 +343,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     <!-- ================= CLIENTE ================= -->
     <main class="view active" id="view-cliente">
       <div class="hero">
-        <img class="ph" src="assets/hero.jpg" alt="Salão do Restaurante Central à noite, mesas postas e iluminação quente" />
+        <img class="ph" id="heroImg" src="assets/hero.jpg" alt="Salão do Restaurante Central à noite, mesas postas e iluminação quente" />
         <div class="veil"></div>
         <div class="hero-in">
           <div class="wrap">
@@ -351,8 +351,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             <p>Pratos feitos na hora, rodízio de carnes aos fins de semana e um cardápio que você monta do seu jeito — com acréscimos, ponto da carne e tudo mais.</p>
             <div class="chips" id="heroChips">
               <span class="chip" id="mesaChip" hidden></span>
-              <span class="chip">Ter a dom · 11h às 23h</span>
-              <span class="chip">Fechado às segundas</span>
+              <span class="chip" id="heroHours">Ter a dom · 11h às 23h</span>
               <span class="chip gold">Pix, cartão e dinheiro</span>
             </div>
           </div>
@@ -443,7 +442,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           <div class="sec-head">
             <h2>Agente da Bolten no WhatsApp</h2>
             <span class="rule"></span>
-            <p>Ambiente de teste do Restaurante Central</p>
+            <p id="waEnvSub">Ambiente de teste do Restaurante Central</p>
           </div>
           <div class="wa-grid">
             <div>
@@ -451,7 +450,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 <div class="phone-head">
                   <div class="avatar" aria-hidden="true">C</div>
                   <div>
-                    <div class="n">Restaurante Central</div>
+                    <div class="n" id="waChatName">Restaurante Central</div>
                     <div class="s" id="waStatus">online · agente Bolten (teste)</div>
                   </div>
                 </div>
@@ -475,9 +474,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 <h3>Configuração do agente (teste)</h3>
                 <p>O agente da Bolten atende no número de teste do restaurante, apresenta a casa, responde dúvidas, pergunta se é <b>retirada ou delivery</b> (com endereço e forma de pagamento) e libera o link deste cardápio — é por ele que o cliente monta o pedido, que cai na cozinha marcado como “WhatsApp”.</p>
                 <dl class="kv">
-                  <dt>Número do WhatsApp</dt><dd>+55 14 98198-6482 <span class="status test">número de teste</span></dd>
+                  <dt>Número do WhatsApp</dt><dd id="waKvNumber">+55 14 98198-6482 <span class="status test">número de teste</span></dd>
                   <dt>Agente</dt><dd>Bolten · <span class="status on">configurado p/ teste</span></dd>
-                  <dt>Nome do agente</dt><dd>Central — atendente virtual do Restaurante Central</dd>
+                  <dt>Nome do agente</dt><dd id="waAgentName">Central — atendente virtual do Restaurante Central</dd>
                   <dt>Link do cardápio</dt><dd id="kvMenuLink">endereço público definido no Adm → Mesas, com ?origem=whats (é esse link que o agente libera)</dd>
                   <dt>Base de conhecimento</dt><dd>Cardápio completo com preços e acréscimos, horários, rodízio e formas de pagamento</dd>
                   <dt>Entrega do pedido</dt><dd>Agente pergunta retirada/delivery, endereço e pagamento → cliente monta no cardápio → pedido entra na cozinha com origem “WhatsApp” e essas informações</dd>
@@ -512,7 +511,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 <ul class="checklist">
                   <li class="done"><span class="box"></span><span>Número de teste definido: +55 14 98198-6482 (número do Will, ambiente de teste).</span></li>
                   <li class="done"><span class="box"></span><span>Cardápio público pronto, com fotos, preços, acréscimos e rodízio — é o link que o agente libera.</span></li>
-                  <li class="done"><span class="box"></span><span>Prompt e base de conhecimento do agente redigidos com os dados do Restaurante Central.</span></li>
+                  <li class="done"><span class="box"></span><span id="waCheckPrompt">Prompt e base de conhecimento do agente redigidos com os dados do Restaurante Central.</span></li>
                   <li><span class="box"></span><span>Colar o prompt na Bolten, subir o cardápio na base de conhecimento e cadastrar o link nos Links Úteis.</span></li>
                   <li><span class="box"></span><span>Ligar o agente na Bolten e mandar um “Oi” do seu celular para o número de teste.</span></li>
                   <li><span class="box"></span><span>Conferir se o agente pergunta retirada/delivery, endereço e pagamento antes de liberar o link, e se o pedido de teste cai na cozinha como “WhatsApp” com essas informações.</span></li>
@@ -533,7 +532,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           <div class="sec-head">
             <h2>Quadro da cozinha</h2>
             <span class="rule"></span>
-            <p>Só pedidos: novos, preparando, prontos e entregues.</p>
+            <p id="kitchenSub">Só pedidos: novos, preparando, prontos e entregues.</p>
           </div>
           <div id="kitchenGate"></div>
           <div id="kitchenBoard" hidden>
@@ -550,18 +549,20 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           <div class="sec-head">
             <h2>Painel do administrador</h2>
             <span class="rule"></span>
-            <p>Fiscaliza e edita tudo: cardápio, mesas, rodízio e pedidos.</p>
+            <p id="admSub">Fiscaliza e edita tudo: cardápio, mesas, rodízio e pedidos.</p>
           </div>
           <div id="admGate"></div>
           <div id="admPanel" hidden>
             <div class="stats" id="admStats"></div>
             <div class="adm-tabs" role="group" aria-label="Abas do painel">
               <button type="button" data-atab="pedidos" aria-pressed="true">Pedidos</button>
+              <button type="button" data-atab="restaurantes" aria-pressed="false">Restaurantes</button>
               <button type="button" data-atab="cardapio" aria-pressed="false">Cardápio</button>
               <button type="button" data-atab="mesas" aria-pressed="false">Mesas &amp; QR codes</button>
               <button type="button" data-atab="ajustes" aria-pressed="false">Ajustes</button>
             </div>
             <div id="atab-pedidos"></div>
+            <div id="atab-restaurantes" hidden></div>
             <div id="atab-cardapio" hidden></div>
             <div id="atab-mesas" hidden></div>
             <div id="atab-ajustes" hidden></div>
@@ -573,9 +574,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     <footer class="site">
       <div class="wrap cols">
         <div>
-          <strong style="color:var(--ink)">Restaurante Central</strong><br />
-          Cozinha brasileira · rodízio de carnes aos fins de semana<br />
-          Ter a dom, 11h às 23h · Fechado às segundas
+          <strong style="color:var(--ink)" id="footName">Restaurante Central</strong><br />
+          <span id="footTagline">Cozinha brasileira · rodízio de carnes aos fins de semana</span><br />
+          <span id="footHours">Ter a dom, 11h às 23h · Fechado às segundas</span>
         </div>
         <div>
           <strong style="color:var(--ink)">Peça também pelo WhatsApp</strong><br />
@@ -673,6 +674,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var TABLE_ROWS = []; /* linhas da tabela tables: {id, label, num} */
     var orders = [];
 
+    /* =============== multi-tenant: vários restaurantes, um só sistema =====
+       Cada restaurante é uma linha na tabela restaurants (slug único).
+       O cliente chega por ?r=<slug>; sem ?r, o padrão é o Restaurante
+       Central (links e QRs antigos continuam funcionando). Quem está
+       logado (cozinha/adm) segue o restaurante do perfil; o master
+       (admin sem restaurant_id) pode trocar de restaurante no Adm. */
+    var DEFAULT_RESTAURANT_SLUG = "restaurante-central";
+    var RESTAURANTS = [];          /* lista p/ a aba Restaurantes do Adm */
+    var currentRestaurant = null;  /* linha da tabela restaurants em uso */
+    var currentRestaurantId = null;/* restaurant_id do perfil logado (null = master) */
+
     /* =============== helpers =============== */
     function $(s, r){ return (r||document).querySelector(s); }
     function $$(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); }
@@ -731,6 +743,143 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var currentUser = null, currentRole = null;
     var ordersChannel = null, kitchenTimer = null, realtimeOn = false;
 
+    /* Query já com o filtro do restaurante atual. Sem restaurante
+       resolvido (banco antigo, antes da migração), não filtra — o
+       comportamento de restaurante único continua valendo. */
+    function scoped(table, cols){
+      var q = supabaseClient.from(table).select(cols);
+      if (currentRestaurant) q = q.eq("restaurant_id", currentRestaurant.id);
+      return q;
+    }
+    /* Adiciona restaurant_id à linha a inserir (só quando há restaurante). */
+    function withRestaurantId(row){
+      if (currentRestaurant) row.restaurant_id = currentRestaurant.id;
+      return row;
+    }
+    /* Link público do restaurante atual, com parâmetros extras.
+       Ex.: restaurantLink("mesa=3") -> base/?r=pizzaria-central&mesa=3 */
+    function restaurantLink(extra){
+      var base = settings.publicUrl.replace(/\/+$/,"");
+      var q = "r=" + encodeURIComponent(currentRestaurant ? currentRestaurant.slug : DEFAULT_RESTAURANT_SLUG);
+      if (extra) q += "&" + extra;
+      return base + "/?" + q;
+    }
+    /* Aplica os dados do restaurante atual em todos os textos da página
+       (título, rodapé, hero, páginas internas) e no objeto settings. */
+    function applyRestaurantIdentity(){
+      var r = currentRestaurant;
+      var name = r ? r.name : settings.restaurantName;
+      var tagline = r ? (r.tagline || "") : "Cozinha brasileira · rodízio de carnes aos fins de semana";
+      var addr = r ? (r.address || "") : settings.address;
+      var hours = r ? (r.hours || "") : settings.hours;
+      var waNum = r ? (r.whatsapp_number || "") : settings.whatsappNumber;
+      var waDisp = r ? (r.whatsapp_display || "") : settings.whatsappDisplay;
+      settings.restaurantName = name; settings.address = addr; settings.hours = hours;
+      settings.whatsappNumber = waNum; settings.whatsappDisplay = waDisp;
+      WA_NUMBER = waNum; WA_DISPLAY = waDisp;
+      document.title = "Cardápio — " + name;
+      var fn = $("#footName"); if (fn) fn.textContent = name;
+      var ft = $("#footTagline"); if (ft) ft.textContent = tagline;
+      var fh = $("#footHours"); if (fh) fh.textContent = hours;
+      var hh = $("#heroHours"); if (hh) hh.textContent = hours;
+      var hi = $("#heroImg"); if (hi) hi.alt = "Salão do " + name + " à noite, mesas postas e iluminação quente";
+      var wf = $("#waFootBtn"); if (wf) wf.textContent = waDisp;
+      var ws = $("#waEnvSub"); if (ws) ws.textContent = "Ambiente de teste do " + name;
+      var wc = $("#waChatName"); if (wc) wc.textContent = name;
+      var wa = $("#waAgentName"); if (wa) wa.textContent = name + " — atendente virtual";
+      var wk = $("#waKvNumber"); if (wk) wk.innerHTML = esc(waDisp) + ' <span class="status test">número de teste</span>';
+      var wp = $("#waCheckPrompt"); if (wp) wp.textContent = "Prompt e base de conhecimento do agente redigidos com os dados do " + name + ".";
+      var ks = $("#kitchenSub"); if (ks) ks.textContent = "Cozinha — " + name + " · só pedidos: novos, preparando, prontos e entregues.";
+      var as = $("#admSub"); if (as) as.textContent = "Gerenciando: " + name + " — cardápio, mesas, rodízio e pedidos.";
+      var pb = $("#promptBox"); if (pb) pb.textContent = buildPromptText();
+      var fl = $("#waFloatBtn"); if (fl) fl.setAttribute("aria-label", "Falar com o " + name + " no WhatsApp");
+    }
+    function setCurrentRestaurant(row){
+      currentRestaurant = row;
+      applyRestaurantIdentity();
+    }
+    async function loadRestaurantBySlug(slug){
+      if (!supabaseClient || !slug) return null;
+      try {
+        var r = await supabaseClient.from("restaurants").select("*").eq("slug", slug).single();
+        return (r.error || !r.data) ? null : r.data;
+      } catch(e){ return null; }
+    }
+    async function loadRestaurantById(id){
+      if (!supabaseClient || !id) return null;
+      try {
+        var r = await supabaseClient.from("restaurants").select("*").eq("id", id).single();
+        return (r.error || !r.data) ? null : r.data;
+      } catch(e){ return null; }
+    }
+    function saveAdmRestaurantSlug(slug){
+      try { localStorage.setItem("conectai_adm_restaurant", slug); } catch(e){}
+    }
+    function loadAdmRestaurantSlug(){
+      try { return localStorage.getItem("conectai_adm_restaurant"); } catch(e){ return null; }
+    }
+    /* Decide qual restaurante está em uso nesta carga da página.
+       - Cliente (?r=<slug>): o slug manda; sem ?r, o Central.
+       - Cozinha/Adm/Whats com login: o restaurante do perfil manda
+         (a cozinha nunca vê outro restaurante); o master pode usar
+         ?r para trocar a seleção, ou a seleção salva no navegador. */
+    async function resolveCurrentRestaurant(){
+      var slug = params.get("r");
+      var route = currentRoute();
+      var staffRoute = (route==="cozinha" || route==="adm" || route==="whats");
+      if (staffRoute && currentUser){
+        if (currentRole==="admin" && slug){
+          var bySlug = await loadRestaurantBySlug(slug);
+          if (bySlug){ setCurrentRestaurant(bySlug); saveAdmRestaurantSlug(slug); return; }
+        }
+        if (currentRestaurantId){
+          var byProfile = await loadRestaurantById(currentRestaurantId);
+          if (byProfile){ setCurrentRestaurant(byProfile); return; }
+        }
+        if (currentRole==="admin"){
+          var saved = loadAdmRestaurantSlug();
+          if (saved){
+            var bySaved = await loadRestaurantBySlug(saved);
+            if (bySaved){ setCurrentRestaurant(bySaved); return; }
+          }
+        }
+      } else if (slug){
+        var byParam = await loadRestaurantBySlug(slug);
+        if (byParam){ setCurrentRestaurant(byParam); return; }
+        toast("Restaurante não encontrado — mostrando o Restaurante Central.");
+      }
+      var def = await loadRestaurantBySlug(DEFAULT_RESTAURANT_SLUG);
+      if (def){ setCurrentRestaurant(def); return; }
+      /* Banco antigo (antes da migração): sem tabela restaurants — usa
+         os padrões locais e não filtra por restaurante. */
+      setCurrentRestaurant(null);
+    }
+    /* Re-resolve o restaurante e recarrega cardápio/mesas/settings.
+       Usado no init e depois do login (o perfil define o restaurante). */
+    async function reloadForRestaurant(){
+      await resolveCurrentRestaurant();
+      await loadPublicData();
+    }
+    async function loadRestaurants(){
+      if (!supabaseClient) return;
+      try {
+        var r = await supabaseClient.from("restaurants").select("*").order("name");
+        if (!r.error) RESTAURANTS = r.data || [];
+      } catch(e){}
+    }
+    /* Troca o restaurante gerenciado (só o master) e recarrega tudo. */
+    async function switchRestaurant(id){
+      var row = null;
+      for (var i=0;i<RESTAURANTS.length;i++) if (RESTAURANTS[i].id===id) row = RESTAURANTS[i];
+      if (!row) return;
+      setCurrentRestaurant(row);
+      saveAdmRestaurantSlug(row.slug);
+      await loadPublicData();
+      await loadOrders();
+      renderAdm();
+      toast("Agora gerenciando: " + row.name);
+    }
+
     function showConfigNotice(){
       var b = $("#configBanner"); if (b) b.hidden = false;
       var e = $("#menuEmpty");
@@ -740,7 +889,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     function tableNumById(id){ for (var i=0;i<TABLE_ROWS.length;i++) if (TABLE_ROWS[i].id===id) return TABLE_ROWS[i].num; return null; }
     async function loadTables(){
       if (!supabaseClient) return;
-      var r = await supabaseClient.from("tables").select("id,label,sort").order("sort");
+      var r = await scoped("tables", "id,label,sort").order("sort");
       if (r.error) throw r.error;
       TABLE_ROWS = (r.data||[]).map(function(x){
         var n = parseInt(String(x.label).replace(/\D/g, ""), 10);
@@ -754,12 +903,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         if (row.key==="rodizio_enabled") settings.rodizioOn = (v==="true" || v==="1");
         else if (row.key==="rodizio_price_cents") settings.rodizioPrice = parseInt(v,10)||8990;
         else if (row.key==="public_url" && v) settings.publicUrl = v;
-        else if (row.key==="whatsapp_number" && v){ settings.whatsappNumber = v; WA_NUMBER = v; }
-        else if (row.key==="whatsapp_display" && v){ settings.whatsappDisplay = v; WA_DISPLAY = v; }
         else if (row.key==="wa_btn_image_url") settings.waBtnImg = v;
-        else if (row.key==="restaurant_name" && v) settings.restaurantName = v;
-        else if (row.key==="address" && v) settings.address = v;
-        else if (row.key==="hours" && v) settings.hours = v;
+        /* restaurant_name, address, hours, whatsapp_number e
+           whatsapp_display NÃO vêm mais daqui: no modelo multi-tenant
+           esses dados vivem na tabela restaurants (ver
+           applyRestaurantIdentity). As linhas antigas ficam no banco
+           como legado e são ignoradas. */
       });
     }
     /* Rele so as settings do banco (leve, sem recarregar cardapio/pedidos).
@@ -768,7 +917,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     async function refreshSettings(){
       if (!supabaseClient) return false;
       try {
-        var r = await supabaseClient.from("settings").select("key,value");
+        var r = await scoped("settings", "key,value");
         if (r.error) throw r.error;
         applySettings(r.data);
         return true;
@@ -778,9 +927,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (!supabaseClient){ showConfigNotice(); return; }
       try {
         var res = await Promise.all([
-          supabaseClient.from("categories").select("id,name,sort").order("sort"),
-          supabaseClient.from("dishes").select("*").order("sort"),
-          supabaseClient.from("settings").select("key,value")
+          scoped("categories", "id,name,sort").order("sort"),
+          scoped("dishes", "*").order("sort"),
+          scoped("settings", "key,value")
         ]);
         if (res[0].error) throw res[0].error;
         if (res[1].error) throw res[1].error;
@@ -821,7 +970,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (!supabaseClient) return false;
       try {
         if (!TABLE_ROWS.length) await loadTables();
-        var r = await supabaseClient.from("orders").select("*").order("created_at", {ascending:false}).limit(200);
+        var r = await scoped("orders", "*").order("created_at", {ascending:false}).limit(200);
         if (r.error) throw r.error;
         orders = (r.data||[]).map(mapOrderRow);
         return true;
@@ -851,7 +1000,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     function stopKitchenLive(){ if (kitchenTimer){ clearInterval(kitchenTimer); kitchenTimer = null; } }
     async function saveSetting(key, value){
       if (!supabaseClient){ toast("Supabase não configurado — a mudança não foi salva."); return false; }
-      var r = await supabaseClient.from("settings").upsert({key:key, value:String(value)}, {onConflict:"key"});
+      var row = {key:key, value:String(value)};
+      var r = currentRestaurant
+        ? await supabaseClient.from("settings").upsert(withRestaurantId(row), {onConflict:"restaurant_id,key"})
+        : await supabaseClient.from("settings").upsert(row, {onConflict:"key"});
       if (r.error){ toast("Não foi possível salvar: " + r.error.message); return false; }
       return true;
     }
@@ -880,14 +1032,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       try {
         var s = await supabaseClient.auth.getSession();
         var user = s.data && s.data.session ? s.data.session.user : null;
-        if (!user){ currentUser = null; currentRole = null; return; }
-        var p = await supabaseClient.from("profiles").select("role").eq("id", user.id).single();
+        if (!user){ currentUser = null; currentRole = null; currentRestaurantId = null; return; }
+        var p = await supabaseClient.from("profiles").select("role,restaurant_id").eq("id", user.id).single();
         currentUser = user;
         currentRole = (p.data && p.data.role) || null;
+        currentRestaurantId = (p.data && p.data.restaurant_id) || null;
         if (currentRole==="admin") unlocked = {cozinha:true, adm:true, whats:true};
         else if (currentRole==="kitchen") unlocked = {cozinha:true, adm:false, whats:false};
         else unlocked = {cozinha:false, adm:false, whats:false};
-      } catch(e){ currentUser = null; currentRole = null; }
+      } catch(e){ currentUser = null; currentRole = null; currentRestaurantId = null; }
     }
     function logoutBar(){
       if (!currentUser) return "";
@@ -899,10 +1052,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var b = e.target && e.target.closest ? e.target.closest(".logout-btn") : null;
       if (!b) return;
       if (supabaseClient) supabaseClient.auth.signOut();
-      currentUser = null; currentRole = null;
+      currentUser = null; currentRole = null; currentRestaurantId = null;
       unlocked = {cozinha:false, adm:false, whats:false};
       toast("Você saiu. Para entrar de novo, faça login.");
-      showView();
+      reloadForRestaurant().then(function(){ showView(); });
     });
     function authGate(el, roles, onOk, title, sub){
       if (!supabaseClient){
@@ -922,14 +1075,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         var res = await supabaseClient.auth.signInWithPassword({email:email, password:pass});
         if (res.error){ err.textContent = "E-mail ou senha inválidos."; return; }
         var user = res.data.user;
-        var p = await supabaseClient.from("profiles").select("role").eq("id", user.id).single();
+        var p = await supabaseClient.from("profiles").select("role,restaurant_id").eq("id", user.id).single();
         var role = (p.data && p.data.role) || null;
         if (!role){ err.textContent = "Usuário sem papel cadastrado — crie o perfil dele no Supabase (ver README)."; return; }
         if (roles.indexOf(role) < 0){ err.textContent = "Este usuário não tem acesso a esta área (papel: " + role + ")."; return; }
         currentUser = user; currentRole = role;
+        currentRestaurantId = (p.data && p.data.restaurant_id) || null;
         if (role==="admin") unlocked = {cozinha:true, adm:true, whats:true};
         else if (role==="kitchen") unlocked.cozinha = true;
-        el.innerHTML = ""; onOk();
+        el.innerHTML = "";
+        /* O perfil define o restaurante (a cozinha só vê o dela) — resolve
+           e recarrega antes de abrir o painel. */
+        reloadForRestaurant().then(function(){ onOk(); });
       });
     }
 
@@ -1215,7 +1372,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     });
 
     function buildWaText(order){
-      var lines = ["*Pedido — Restaurante Central*", "Pedido nº " + shortId(order.id)];
+      var lines = ["*Pedido — " + settings.restaurantName + "*", "Pedido nº " + shortId(order.id)];
       lines.push(order.source==="mesa" ? "Mesa " + order.table : "Origem: WhatsApp");
       if (order.name) lines.push("Nome: " + order.name);
       if (order.source==="whats"){
@@ -1279,12 +1436,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
              le pedidos (so admin/cozinha leem). Por isso o id e gerado
              aqui no cliente e enviado junto — o insert simples funciona. */
           var newId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function(c){ var r = Math.random()*16|0; return (c==="x" ? r : (r&0x3|0x8)).toString(16); });
-          var row = {id:newId, channel:(coMode==="whats" ? "whatsapp" : "mesa"), table_id:(table ? tableIdByNum(table) : null),
+          var row = withRestaurantId({id:newId, channel:(coMode==="whats" ? "whatsapp" : "mesa"), table_id:(table ? tableIdByNum(table) : null),
             mode:(rodizioPeople>0 ? "rodizio" : "alacarte"), people:(rodizioPeople||null),
             customer_name:(name||null), items:items, total_cents:totalCents, status:"novo",
             fulfillment:(coMode==="whats" ? fulfill : null), address:(address||null),
             payment:(coMode==="whats" ? payDb : null), change_for:(troco||null),
-            notes:(order.obs||null)};
+            notes:(order.obs||null)});
           var res = await supabaseClient.from("orders").insert(row);
           if (res.error) throw res.error;
           order.id = newId; order.savedInDb = true; saved = true;
@@ -1331,10 +1488,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
     /* links gerais de WhatsApp */
     function refreshWaLinks(){
-      var hello = waLink("Olá! Vim pelo cardápio do Restaurante Central e quero mais informações. 🙂");
+      var hello = waLink("Olá! Vim pelo cardápio do " + settings.restaurantName + " e quero mais informações. 🙂");
       $("#waFloatBtn").href = hello;
       $("#waFootBtn").href = hello;
-      $("#waRealBtn").href = waLink("Olá! Quero falar com o Restaurante Central. 🙂");
+      $("#waRealBtn").href = waLink("Olá! Quero falar com o " + settings.restaurantName + ". 🙂");
     }
 
     /* =============== Rafa (garçom virtual) =============== */
@@ -1349,9 +1506,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
     function rafaStart(){
       if (rafaStarted) return; rafaStarted = true;
-      if (!isConfigured){ rafaSay("Olá! Eu sou o Rafa, garçom aqui do Restaurante Central. 👋\n\nO cardápio ainda não está configurado: o administrador precisa preencher o config.js com a URL e a chave do Supabase (ver README.md). Assim que estiver pronto, eu apresento os pratos pra você.", false); return; }
+      if (!isConfigured){ rafaSay("Olá! Eu sou o Rafa, garçom aqui do " + settings.restaurantName + ". 👋\n\nO cardápio ainda não está configurado: o administrador precisa preencher o config.js com a URL e a chave do Supabase (ver README.md). Assim que estiver pronto, eu apresento os pratos pra você.", false); return; }
       var mesaTxt = lockedTable ? " Vi que você está na Mesa " + lockedTable + " — já deixo ela marcada no seu pedido." : "";
-      rafaSay("Boa noite! Eu sou o Rafa, garçom aqui do Restaurante Central. 👋" + mesaTxt + "\n\nPosso te apresentar o cardápio: hoje a picanha na brasa está saindo muito, e nos fins de semana tem o rodízio por " + money(settings.rodizioPrice) + " por pessoa. O que você está com vontade de comer?");
+      rafaSay("Boa noite! Eu sou o Rafa, garçom aqui do " + settings.restaurantName + ". 👋" + mesaTxt + "\n\nPosso te apresentar o cardápio: hoje a picanha na brasa está saindo muito, e nos fins de semana tem o rodízio por " + money(settings.rodizioPrice) + " por pessoa. O que você está com vontade de comer?");
     }
     function rafaAnswer(qRaw){
       var q = qRaw.toLowerCase();
@@ -1408,11 +1565,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       log.appendChild(div);
       log.scrollTop = log.scrollHeight;
     }
-    function menuPublicLink(){ return settings.publicUrl.replace(/\/+$/,"") + "/?origem=whats"; }
+    function menuPublicLink(){ return restaurantLink("origem=whats"); }
     function waStart(){
       waStarted = true;
       $("#waLog").innerHTML = "";
-      waSay("Olá! 👋 Bem-vindo ao *Restaurante Central*. Eu sou o atendente virtual da casa e estou aqui pra te ajudar.", false);
+      waSay("Olá! 👋 Bem-vindo ao *" + settings.restaurantName + "*. Eu sou o atendente virtual da casa e estou aqui pra te ajudar.", false);
       setTimeout(function(){
         waSay("Pra montar seu pedido com fotos, preços e acréscimos, te libero primeiro o nosso cardápio digital:\n" + menuPublicLink() + "\n\nÉ só montar o pedido por lá que ele cai direto na nossa cozinha. Se preferir, me conta aqui o que você quer que eu te ajudo. 🍽️", false, menuPublicLink());
       }, 600);
@@ -1471,7 +1628,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           : "Hoje o rodízio está desligado, mas o cardápio à la carte está completo. Te mando o link?", false);
         return;
       }
-      if (/(horário|horario|abre|fecha|funcionamento)/.test(q)){ waSay("Funcionamos de terça a domingo, das 11h às 23h. Às segundas a casa fecha. ⏰", false); return; }
+      if (/(horário|horario|abre|fecha|funcionamento)/.test(q)){ waSay("Funcionamos " + settings.hours + ". ⏰", false); return; }
       if (/(pagamento|pix|cartão|cartao)/.test(q)){ waSay("Aceitamos Pix, cartão de crédito e débito e dinheiro. No pedido pelo cardápio, você paga na entrega ou na mesa. 💳", false); return; }
       if (/(pedido|pedir|quero|fome)/.test(q)){ waAskOrderStart(); return; }
       if (/(delivery|entrega|retirada)/.test(q)){ waSay("Atendemos dos dois jeitos: retirada no balcão e delivery. 🛵", false); waAskOrderStart(); return; }
@@ -1494,20 +1651,29 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     });});
     $("#waRestart").addEventListener("click", function(){ waFlow = null; waStart(); toast("Simulação reiniciada"); });
 
-    var PROMPT_TEXT =
-"Você é o atendente virtual do Restaurante Central, um restaurante de cozinha brasileira conhecido pela picanha na brasa e pelo rodízio de carnes aos fins de semana.\n\n" +
-"Seu jeito de atender: simpático, direto e acolhedor, como um bom garçom. Frases curtas, sem exagero nas formalidades. Use emojis com moderação.\n\n" +
-"O que você faz:\n" +
-"1. Cumprimenta o cliente e se apresenta como atendente virtual do Restaurante Central.\n" +
-"2. Responde dúvidas sobre horários (ter a dom, 11h às 23h; fechado às segundas), rodízio (fins de semana, R$ 89,90 por pessoa, com buffet liberado) e pagamentos (Pix, cartão e dinheiro) usando a base de conhecimento.\n" +
-"3. Quando o cliente quiser pedir, ANTES de liberar o link, pergunte nesta ordem: (a) é retirada no balcão ou delivery? (b) se for delivery, peça o endereço completo — rua, número, bairro e ponto de referência; (c) qual a forma de pagamento — Pix, cartão ou dinheiro (se for dinheiro, pergunte se precisa de troco e para quanto).\n" +
-"4. Com essas respostas anotadas, libera o link do cardápio digital cadastrado nos Links Úteis (o endereço do cardápio com ?origem=whats no final) e orienta o cliente a montar o pedido por lá (fotos, preços e acréscimos). O pedido confirmado cai direto na cozinha, já com retirada/delivery, endereço e forma de pagamento.\n" +
-"5. Se o cliente pedir algo fora do cardápio, tiver uma reclamação ou pedir uma pessoa, transfira a conversa para um atendente humano.\n\n" +
-"Nunca invente pratos, preços ou promoções que não estejam na base de conhecimento.";
-    $("#promptBox").textContent = PROMPT_TEXT;
+    /* Prompt do agente gerado com os dados do restaurante atual (nome,
+       horários, rodízio e link do cardápio) — um prompt por restaurante,
+       para colar na Bolten. O texto é gerado na hora (nunca guardado),
+       então trocar de restaurante no Adm atualiza o prompt junto. */
+    function buildPromptText(){
+      var name = settings.restaurantName;
+      var rodizioTxt = settings.rodizioOn
+        ? "rodízio (" + money(settings.rodizioPrice) + " por pessoa, com buffet liberado)"
+        : "rodízio (hoje desligado)";
+      return "Você é o atendente virtual do " + name + ", um restaurante conhecido pela qualidade do seu cardápio.\n\n" +
+      "Seu jeito de atender: simpático, direto e acolhedor, como um bom garçom. Frases curtas, sem exagero nas formalidades. Use emojis com moderação.\n\n" +
+      "O que você faz:\n" +
+      "1. Cumprimenta o cliente e se apresenta como atendente virtual do " + name + ".\n" +
+      "2. Responde dúvidas sobre horários (" + settings.hours + "), " + rodizioTxt + " e pagamentos (Pix, cartão e dinheiro) usando a base de conhecimento.\n" +
+      "3. Quando o cliente quiser pedir, ANTES de liberar o link, pergunte nesta ordem: (a) é retirada no balcão ou delivery? (b) se for delivery, peça o endereço completo — rua, número, bairro e ponto de referência; (c) qual a forma de pagamento — Pix, cartão ou dinheiro (se for dinheiro, pergunte se precisa de troco e para quanto).\n" +
+      "4. Com essas respostas anotadas, libera o link do cardápio digital cadastrado nos Links Úteis (o endereço do cardápio com ?origem=whats no final) e orienta o cliente a montar o pedido por lá (fotos, preços e acréscimos). O pedido confirmado cai direto na cozinha, já com retirada/delivery, endereço e forma de pagamento.\n" +
+      "5. Se o cliente pedir algo fora do cardápio, tiver uma reclamação ou pedir uma pessoa, transfira a conversa para um atendente humano.\n\n" +
+      "Nunca invente pratos, preços ou promoções que não estejam na base de conhecimento.";
+    }
+    $("#promptBox").textContent = buildPromptText();
     $("#copyPrompt").addEventListener("click", function(){
       function done(){ toast("Prompt copiado — é só colar na Bolten"); }
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(PROMPT_TEXT).then(done, function(){ toast("Não foi possível copiar automaticamente"); });
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(buildPromptText()).then(done, function(){ toast("Não foi possível copiar automaticamente"); });
       else toast("Não foi possível copiar automaticamente");
     });
 
@@ -1601,7 +1767,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         return s;
       }).join("");
       if (o.rodizio) rows += '<div style="display:flex;justify-content:space-between;gap:8px"><span><b>Rodízio</b> — '+o.people+' pessoa(s)</span><span>'+money(o.rodizio*o.people)+"</span></div>";
-      var head = '<div style="text-align:center"><div style="font-weight:bold;font-size:1.25em">Restaurante Central</div>' +
+      var head = '<div style="text-align:center"><div style="font-weight:bold;font-size:1.25em">'+esc(settings.restaurantName)+'</div>' +
         '<div>Pedido nº <b style="font-size:1.5em">'+shortId(o.id)+"</b> · "+o.time+"</div>" +
         "<div>"+(o.source==="whats" ? "WhatsApp"+(o.name ? " · "+esc(o.name) : "") : "Mesa "+(o.table||"—")+(o.name ? " · "+esc(o.name) : ""))+"</div>" +
         (o.source==="whats" ? "<div><b>"+(o.fulfill==="delivery" ? "DELIVERY" : "RETIRADA NO BALCÃO")+"</b></div>" + (o.address ? "<div>"+esc(o.address)+"</div>" : "") + (o.payment ? "<div>Pagamento: "+esc(o.payment)+(o.troco ? " — troco p/ "+esc(o.troco) : "")+"</div>" : "") : "") + "</div>" +
@@ -1651,8 +1817,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         $("#admStats").innerHTML = '<div class="stat"><div class="v">—</div><div class="l">Supabase não configurado</div></div>';
         return;
       }
-      loadOrders().then(function(){ renderAdmBody(); });
+      Promise.all([loadOrders(), loadRestaurants()]).then(function(){ renderAdmBody(); });
     }
+    var editRestId = null; /* restaurante sendo editado na aba Restaurantes */
     function renderAdmBody(){
       /* Estatisticas calculadas a partir dos pedidos reais do banco — nunca
          de pedidos fixos de demonstracao. */
@@ -1669,8 +1836,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         '<div class="stat"><div class="v">'+settings.tables.length+'</div><div class="l">Mesas ativas</div></div>' +
         '<div class="stat"><div class="v">'+(settings.rodizioOn ? money(settings.rodizioPrice) : "Off")+'</div><div class="l">Rodízio por pessoa</div></div>';
       $$(".adm-tabs button").forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-atab")===admTab ? "true":"false"); });
-      ["pedidos","cardapio","mesas","ajustes"].forEach(function(t){ $("#atab-"+t).hidden = t!==admTab; });
+      ["pedidos","restaurantes","cardapio","mesas","ajustes"].forEach(function(t){ $("#atab-"+t).hidden = t!==admTab; });
       if (admTab==="pedidos") renderAdmOrders();
+      if (admTab==="restaurantes") renderAdmRestaurants();
       if (admTab==="cardapio") renderAdmMenu();
       if (admTab==="mesas") renderAdmTables();
       if (admTab==="ajustes") renderAdmSettings();
@@ -1688,6 +1856,113 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       }).join("");
       $("#atab-pedidos").innerHTML = '<div class="tbl-wrap"><table><thead><tr><th>Pedido</th><th>Origem</th><th>Itens</th><th>Total</th><th>Status</th><th></th></tr></thead><tbody>'+rows+"</tbody></table></div>";
       $$("#atab-pedidos [data-aprint]").forEach(function(b){ b.addEventListener("click", function(){ openPrint(b.getAttribute("data-aprint")); }); });
+    }
+    function slugify(text){
+      return String(text||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);
+    }
+    /* Aba Restaurantes do Adm: lista os restaurantes, troca o que está
+       sendo gerenciado (só o master), edita os dados e cria novos. O
+       master (admin sem restaurant_id) vê todos; um admin de um só
+       restaurante vê só o dele. */
+    function renderAdmRestaurants(){
+      var isMaster = (currentRole==="admin" && !currentRestaurantId);
+      var list = isMaster ? RESTAURANTS : RESTAURANTS.filter(function(x){ return currentRestaurant && x.id===currentRestaurant.id; });
+      var html = '<p style="color:var(--muted);font-size:.9rem;margin-top:0">Cada restaurante tem cardápio, mesas, pedidos e configurações só dele. O link público de cada um usa o slug: ' + esc(settings.publicUrl.replace(/\/+$/,"")) + '/?r=<b>slug</b></p>';
+      html += list.map(function(x){
+        var active = currentRestaurant && x.id===currentRestaurant.id;
+        var canEdit = isMaster || active;
+        return '<div class="panel" style="margin-bottom:12px"><h3>'+esc(x.name)+(active ? ' <span style="color:var(--gold)">· gerenciando</span>' : "")+'</h3>' +
+          '<dl class="kv"><dt>Link</dt><dd>'+esc(settings.publicUrl.replace(/\/+$/,"") + "/?r=" + x.slug)+'</dd>' +
+          '<dt>Endereço</dt><dd>'+esc(x.address||"—")+'</dd><dt>Horários</dt><dd>'+esc(x.hours||"—")+'</dd>' +
+          '<dt>WhatsApp</dt><dd>'+esc(x.whatsapp_display||x.whatsapp_number||"—")+'</dd></dl>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">' +
+          (isMaster && !active ? '<button class="btn-add" type="button" data-selrest="'+x.id+'">Gerenciar este</button>' : "") +
+          (canEdit ? '<button class="btn-ghost" type="button" data-editrest="'+x.id+'">Editar dados</button>' : "") +
+          '</div></div>';
+      }).join("");
+      if (isMaster){
+        html += '<div class="panel"><h3>Novo restaurante</h3>' +
+          '<div style="display:grid;gap:8px;margin-top:10px;max-width:520px">' +
+          '<input id="newRestName" type="text" placeholder="Nome — ex.: Pizzaria do Zé" style="background:var(--bg2);border:1px solid var(--line);border-radius:9px;color:var(--ink);padding:9px 12px" />' +
+          '<input id="newRestSlug" type="text" placeholder="slug — ex.: pizzaria-do-ze (vai no link)" style="background:var(--bg2);border:1px solid var(--line);border-radius:9px;color:var(--ink);padding:9px 12px" />' +
+          '<input id="newRestAddr" type="text" placeholder="Endereço" style="background:var(--bg2);border:1px solid var(--line);border-radius:9px;color:var(--ink);padding:9px 12px" />' +
+          '<input id="newRestHours" type="text" placeholder="Horários — ex.: Ter a dom, 18h às 23h" style="background:var(--bg2);border:1px solid var(--line);border-radius:9px;color:var(--ink);padding:9px 12px" />' +
+          '<input id="newRestWa" type="text" placeholder="WhatsApp (só dígitos, com DDI)" style="background:var(--bg2);border:1px solid var(--line);border-radius:9px;color:var(--ink);padding:9px 12px" />' +
+          '<button class="btn-add" type="button" id="addRestBtn">Criar restaurante</button></div>' +
+          '<p style="margin:10px 0 0;font-size:.85rem;color:var(--muted)">Depois de criar, use “Gerenciar este” e monte o cardápio e as mesas dele nas outras abas. Os logins (adm/cozinha) de cada restaurante são criados no painel do Supabase (Auth → Add user + tabela profiles) — ver o README.md.</p></div>';
+      } else {
+        html += '<p style="color:var(--muted);font-size:.9rem">Você administra só este restaurante. Para criar outro, fale com o administrador master.</p>';
+      }
+      html += '<div class="panel" id="editRestPanel" style="margin-top:12px" hidden><h3>Editar restaurante</h3>' +
+        '<div style="display:grid;gap:8px;margin-top:10px;max-width:520px">' +
+        '<input id="editRestName" type="text" placeholder="Nome" style="background:var(--bg2);border:1px solid var(--line);border-radius:9px;color:var(--ink);padding:9px 12px" />' +
+        '<input id="editRestTagline" type="text" placeholder="Frase curta — ex.: Pizza na brasa, do broto à família" style="background:var(--bg2);border:1px solid var(--line);border-radius:9px;color:var(--ink);padding:9px 12px" />' +
+        '<input id="editRestAddr" type="text" placeholder="Endereço" style="background:var(--bg2);border:1px solid var(--line);border-radius:9px;color:var(--ink);padding:9px 12px" />' +
+        '<input id="editRestHours" type="text" placeholder="Horários" style="background:var(--bg2);border:1px solid var(--line);border-radius:9px;color:var(--ink);padding:9px 12px" />' +
+        '<input id="editRestWaNum" type="text" placeholder="WhatsApp (só dígitos)" style="background:var(--bg2);border:1px solid var(--line);border-radius:9px;color:var(--ink);padding:9px 12px" />' +
+        '<input id="editRestWaDisp" type="text" placeholder="WhatsApp exibido — ex.: +55 14 98198-6482" style="background:var(--bg2);border:1px solid var(--line);border-radius:9px;color:var(--ink);padding:9px 12px" />' +
+        '<div style="display:flex;gap:8px"><button class="btn-add" type="button" id="saveRestBtn">Salvar</button>' +
+        '<button class="btn-ghost" type="button" id="cancelRestBtn">Cancelar</button></div></div></div>';
+      $("#atab-restaurantes").innerHTML = html;
+      $$("#atab-restaurantes [data-selrest]").forEach(function(b){ b.addEventListener("click", function(){ switchRestaurant(b.getAttribute("data-selrest")); }); });
+      $$("#atab-restaurantes [data-editrest]").forEach(function(b){ b.addEventListener("click", function(){
+        var x = null;
+        for (var i=0;i<RESTAURANTS.length;i++) if (RESTAURANTS[i].id===b.getAttribute("data-editrest")) x = RESTAURANTS[i];
+        if (!x) return;
+        editRestId = x.id;
+        $("#editRestName").value = x.name || "";
+        $("#editRestTagline").value = x.tagline || "";
+        $("#editRestAddr").value = x.address || "";
+        $("#editRestHours").value = x.hours || "";
+        $("#editRestWaNum").value = x.whatsapp_number || "";
+        $("#editRestWaDisp").value = x.whatsapp_display || "";
+        $("#editRestPanel").hidden = false;
+        $("#editRestPanel").scrollIntoView({behavior:"smooth", block:"nearest"});
+      });});
+      var nameInp = $("#newRestName");
+      if (nameInp) nameInp.addEventListener("input", function(){
+        var s = $("#newRestSlug");
+        if (s && !s.dataset.touched) s.value = slugify(nameInp.value);
+      });
+      var slugInp = $("#newRestSlug");
+      if (slugInp) slugInp.addEventListener("input", function(){ slugInp.dataset.touched = "1"; });
+      var addBtn = $("#addRestBtn");
+      if (addBtn) addBtn.addEventListener("click", async function(){
+        var name = $("#newRestName").value.trim();
+        var slug = slugify($("#newRestSlug").value.trim() || name);
+        var addr = $("#newRestAddr").value.trim();
+        var hours = $("#newRestHours").value.trim();
+        var wa = $("#newRestWa").value.replace(/\D/g, "");
+        if (!name || !slug){ toast("Preencha o nome e o slug do restaurante"); return; }
+        var r = await supabaseClient.from("restaurants").insert({slug:slug, name:name, tagline:"", address:addr, hours:hours, whatsapp_number:wa, whatsapp_display:wa}).select().single();
+        if (r.error){ toast("Não foi possível criar o restaurante: " + r.error.message); return; }
+        await loadRestaurants();
+        renderAdm();
+        toast("Restaurante " + name + " criado — use “Gerenciar este” para montar o cardápio dele");
+      });
+      var saveBtn = $("#saveRestBtn");
+      if (saveBtn) saveBtn.addEventListener("click", async function(){
+        if (!editRestId) return;
+        var upd = {name:$("#editRestName").value.trim(), tagline:$("#editRestTagline").value.trim(),
+          address:$("#editRestAddr").value.trim(), hours:$("#editRestHours").value.trim(),
+          whatsapp_number:$("#editRestWaNum").value.replace(/\D/g, ""),
+          whatsapp_display:$("#editRestWaDisp").value.trim()};
+        if (!upd.name){ toast("O nome não pode ficar vazio"); return; }
+        if (!upd.whatsapp_display) upd.whatsapp_display = upd.whatsapp_number;
+        var r = await supabaseClient.from("restaurants").update(upd).eq("id", editRestId);
+        if (r.error){ toast("Não foi possível salvar: " + r.error.message); return; }
+        if (currentRestaurant && currentRestaurant.id===editRestId){
+          for (var k in upd) currentRestaurant[k] = upd[k];
+          applyRestaurantIdentity();
+        }
+        await loadRestaurants();
+        editRestId = null;
+        renderAdm();
+        toast("Dados do restaurante atualizados");
+      });
+      var cancelBtn = $("#cancelRestBtn");
+      if (cancelBtn) cancelBtn.addEventListener("click", function(){ editRestId = null; $("#editRestPanel").hidden = true; });
     }
     function renderAdmMenu(){
       var catOpts = CATEGORIES.map(function(c){ return '<option value="'+esc(c)+'">'+esc(c)+"</option>"; }).join("");
@@ -1729,7 +2004,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       $("#addCatBtn").addEventListener("click", async function(){
         var name = $("#newCatName").value.trim();
         if (!name){ toast("Digite o nome da categoria"); return; }
-        var r = await supabaseClient.from("categories").insert({name:name, sort:CATEGORIES.length}).select().single();
+        var r = await supabaseClient.from("categories").insert(withRestaurantId({name:name, sort:CATEGORIES.length})).select().single();
         if (r.error){ toast("Não foi possível criar a categoria: " + r.error.message); return; }
         await loadPublicData(); renderAdm(); toast("Categoria criada");
       });
@@ -1739,16 +2014,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         if (!name || cents==null){ toast("Preencha o nome e um preço válido"); return; }
         var catName = $("#newDishCat").value;
         var catRow = null;
-        try { var cr = await supabaseClient.from("categories").select("id").eq("name", catName).single(); catRow = cr.data; } catch(e){}
+        try { var cr = await scoped("categories", "id").eq("name", catName).single(); catRow = cr.data; } catch(e){}
         if (!catRow){ toast("Categoria não encontrada"); return; }
         var groups = parseAddons($("#newDishAddons").value);
         if ($("#newDishPonto").checked) groups.unshift({name:"Ponto da carne", type:"radio", opts:[{n:"Mal passada", p:0},{n:"Ao ponto", p:0},{n:"Bem passada", p:0}]});
         var photoUrl = null;
         var f = $("#newDishPhoto").files && $("#newDishPhoto").files[0];
         if (f) photoUrl = await uploadToStorage(f, "dishes");
-        var r = await supabaseClient.from("dishes").insert({category_id:catRow.id, name:name,
+        var r = await supabaseClient.from("dishes").insert(withRestaurantId({category_id:catRow.id, name:name,
           description:$("#newDishDesc").value.trim(), price_cents:cents, photo_url:photoUrl,
-          addons:groups, rodizio_included:$("#newDishRod").checked, paused:false, sort:DISHES.length}).select().single();
+          addons:groups, rodizio_included:$("#newDishRod").checked, paused:false, sort:DISHES.length})).select().single();
         if (r.error){ toast("Não foi possível criar o prato: " + r.error.message); return; }
         await loadPublicData(); renderAdm(); toast("Prato criado");
       });
@@ -1788,7 +2063,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         await loadPublicData(); renderAdm(); toast("Foto atualizada");
       });});
     }
-    function tableUrl(t){ return settings.publicUrl.replace(/\/+$/,"") + "/?mesa=" + t; }
+    function tableUrl(t){ return restaurantLink("mesa=" + t); }
     function drawQR(el, text){
       el.innerHTML = "";
       try {
@@ -1818,7 +2093,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       });
       $("#addTable").addEventListener("click", async function(){
         var n = settings.tables.length ? Math.max.apply(null, settings.tables)+1 : 1;
-        var r = await supabaseClient.from("tables").insert({label:"Mesa "+n, sort:n}).select().single();
+        var r = await supabaseClient.from("tables").insert(withRestaurantId({label:"Mesa "+n, sort:n})).select().single();
         if (r.error){ toast("Não foi possível criar a mesa: " + r.error.message); return; }
         await loadTables(); renderAdmTables(); toast("Mesa "+n+" criada com QR code");
       });
@@ -1842,7 +2117,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       $("#printTables").addEventListener("click", function(){
         var cards = settings.tables.map(function(t){
           return '<div style="display:inline-block;border:1.5px solid #000;border-radius:12px;padding:16px;margin:8px;text-align:center;width:200px;vertical-align:top">' +
-            '<div style="font-weight:bold;font-size:1.05em">Restaurante Central</div>' +
+            '<div style="font-weight:bold;font-size:1.05em">'+esc(settings.restaurantName)+'</div>' +
             '<div data-pqr="'+t+'" style="margin:10px 0"></div>' +
             '<div style="font-weight:bold">Mesa '+t+'</div><div style="font-size:.8em">Escaneie e faça seu pedido</div></div>';
         }).join("");
@@ -1857,7 +2132,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         '<div class="switch-row" style="margin-top:10px"><label style="display:inline-flex;gap:8px;align-items:center;font-weight:700;min-height:2.25rem"><input type="checkbox" id="setRodOn" '+(settings.rodizioOn?"checked":"")+' style="width:20px;height:20px;accent-color:var(--gold)" /> Rodízio ligado (aparece para o cliente)</label>' +
         '<label style="font-weight:700;color:var(--muted)">Preço por pessoa <input type="number" id="setRodPrice" step="0.10" min="0" value="'+centsToReais(settings.rodizioPrice)+'" style="width:110px;background:var(--bg2);border:1px solid var(--line);border-radius:9px;color:var(--ink);padding:8px 10px" /></label></div></div>' +
         '<div class="panel" style="margin-bottom:14px"><h3>WhatsApp e agente Bolten</h3>' +
-        '<dl class="kv"><dt>Número de teste</dt><dd>'+WA_DISPLAY+'</dd><dt>Agente</dt><dd>Bolten — prompt e base de conhecimento na página interna #/whats</dd><dt>Link liberado (WhatsApp)</dt><dd>'+esc(settings.publicUrl.replace(/\/+$/,"")+"/?origem=whats")+'</dd></dl></div>' +
+        '<dl class="kv"><dt>Número de teste</dt><dd>'+WA_DISPLAY+'</dd><dt>Agente</dt><dd>Bolten — prompt e base de conhecimento na página interna #/whats</dd><dt>Link liberado (WhatsApp)</dt><dd>'+esc(menuPublicLink())+'</dd></dl></div>' +
         '<div class="panel" style="margin-bottom:14px"><h3>Botão flutuante do WhatsApp</h3>' +
         '<p style="margin-top:6px">O botão fica flutuando no canto do cardápio e abre a conversa no WhatsApp do restaurante. Você pode trocar a imagem dele — uma foto, a logo ou um avatar, como a Bee do Sobrancelhas de Ouro.</p>' +
         '<div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:12px">' +
@@ -1885,10 +2160,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         var num = $("#setWaNumber").value.replace(/\D/g, "");
         var disp = $("#setWaDisplay").value.trim();
         if (!num){ toast("Digite o número do WhatsApp (só dígitos)"); return; }
+        /* O número do WhatsApp vive na tabela restaurants (um por
+           restaurante) — não mais nas settings. */
+        if (currentRestaurant){
+          var rr = await supabaseClient.from("restaurants").update({whatsapp_number:num, whatsapp_display:(disp||num)}).eq("id", currentRestaurant.id);
+          if (rr.error){ toast("Não foi possível salvar o número: " + rr.error.message); return; }
+          currentRestaurant.whatsapp_number = num;
+          currentRestaurant.whatsapp_display = disp || num;
+        }
         settings.whatsappNumber = num; settings.whatsappDisplay = disp || num;
         WA_NUMBER = num; WA_DISPLAY = settings.whatsappDisplay;
-        await saveSetting("whatsapp_number", num);
-        await saveSetting("whatsapp_display", settings.whatsappDisplay);
+        applyRestaurantIdentity();
         refreshWaLinks(); toast("Número do WhatsApp atualizado");
       });
       $("#setWaImg").addEventListener("change", async function(e){
@@ -1953,7 +2235,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       try {
         if (!isConfigured) showConfigNotice();
         await refreshSession();
-        await loadPublicData();
+        await reloadForRestaurant();
         if (lockedTable){
           var chip = $("#mesaChip");
           chip.hidden = false;

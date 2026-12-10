@@ -1,8 +1,15 @@
-# Cardápio — Restaurante Central (GitHub + Supabase)
+# Cardápio digital multi-tenant (GitHub + Supabase)
 
-Cardápio digital do Restaurante Central com garçom virtual "Rafa", pedido
-pela mesa (QR code) ou pelo WhatsApp, quadro da cozinha em tempo real e
-painel do administrador — tudo salvo no Supabase, sem servidor próprio.
+Sistema de cardápio digital para **vários restaurantes** no mesmo banco e
+no mesmo site: cada restaurante tem cardápio, mesas, pedidos, configurações
+e logins só dele, sem ver dados dos outros. O primeiro é o **Restaurante
+Central**; o segundo, de demonstração, é a **Pizzaria Central**. O cliente
+chega pelo link do restaurante (`?r=<slug>`); sem `?r`, o padrão é o
+Restaurante Central, para os links e QRs atuais não quebrarem.
+
+Cada restaurante tem garçom virtual "Rafa", pedido pela mesa (QR code) ou
+pelo WhatsApp, quadro da cozinha em tempo real e painel do administrador —
+tudo salvo no Supabase, sem servidor próprio.
 
 **Idioma:** pt-BR · **Tema:** preto e dourado, mesmo padrão dos outros
 projetos da ConectAI · **Frontend:** página única `index.html` (HTML/CSS/JS
@@ -71,8 +78,39 @@ na Bolten; esta página é o ambiente de teste/documentação dele.
 
 ### Rotas (todas funcionando)
 `#/adm`, `#/cozinha`, `#/whats`, `?view=adm|cozinha|whats`, `?mesa=N`,
-`?origem=whats`. No GitHub Pages use sempre o `#` (`…/#/adm`), porque o
-Pages não reescreve rotas.
+`?origem=whats`, `?r=<slug>`. No GitHub Pages use sempre o `#`
+(`…/#/adm`), porque o Pages não reescreve rotas.
+
+---
+
+## Multi-tenant: vários restaurantes, um só sistema
+
+- **Tabela `restaurants`:** um cadastro por restaurante — `slug` (vai no
+  link), nome, frase curta, endereço, horários e WhatsApp. O cliente
+  resolve o restaurante pelo `?r=<slug>`; o site aplica nome, endereço,
+  horários e WhatsApp dele em todas as telas (título, rodapé, hero,
+  cozinha, adm, prompt da Bolten e impressão).
+- **Isolamento:** `restaurant_id` em `categories`, `dishes`, `tables`,
+  `orders`, `settings` e `profiles`. Todas as leituras do site filtram
+  pelo restaurante atual; o insert de pedido carrega o `restaurant_id`
+  da URL; as policies RLS só deixam o staff ler/mover pedidos e editar
+  cardápio/mesas/settings do próprio restaurante.
+- **Master:** `profiles.restaurant_id` **NULL** + role `admin` = master —
+  vê e gerencia **todos** os restaurantes; no Adm, aba **Restaurantes**,
+  cria restaurantes, edita os dados e troca o restaurante gerenciado
+  (a escolha fica salva no navegador). Um admin com `restaurant_id`
+  preenchido só vê e edita o restaurante dele; a cozinha (`kitchen`)
+  só vê os pedidos do restaurante do perfil dela.
+- **Links:** menu público `…/?r=<slug>`; menu do WhatsApp
+  `…/?r=<slug>&origem=whats`; QR da mesa `…/?r=<slug>&mesa=N`. Sem `?r`,
+  tudo cai no Restaurante Central (`restaurante-central`).
+- **Pizzaria Central (demo):** slug `pizzaria-central`, 4 pizzas com
+  tamanhos (broto/média/família) e "meia a meia" como acréscimo, esfiha,
+  batata com cheddar e bacon, 2 bebidas e 4 mesas. Sem usuários Auth —
+  os logins da pizzaria são criados depois (ver "Pendente" abaixo).
+- **Realtime:** o canal de pedidos não é filtrado por restaurante ainda
+  (melhoria futura); o `loadOrders` com filtro é o que garante o
+  isolamento na tela.
 
 ---
 
@@ -110,8 +148,27 @@ Supabase (plano grátis, região São Paulo)
 4. Confira em **Table Editor** que apareceram: `categories`, `dishes`,
    `tables`, `orders`, `settings`, `profiles`.
 
+### 2b) Rodar a migração `002_multi_tenant.sql` (multi-tenant)
+1. No **SQL Editor** → **New query**, cole todo o
+   `supabase/migrations/002_multi_tenant.sql`.
+2. Clique em **Run**. Ela cria a tabela `restaurants`, adiciona
+   `restaurant_id` a todas as tabelas, transforma todos os dados
+   existentes em dados do **Restaurante Central** (criado a partir das
+   settings atuais), ajusta as policies RLS por restaurante e cria a
+   **Pizzaria Central** de demonstração.
+3. A consulta no final mostra as contagens (2 restaurantes, 10 pratos e
+   8 mesas no Central, 8 pratos e 4 mesas na pizzaria, 0 pedidos sem
+   restaurante). A migração é idempotente: pode rodar duas vezes.
+4. **Atenção:** ela também remove as policies "public read orders" e
+   "public update orders" que existiam no banco ao vivo (qualquer
+   visitante lia e alterava pedidos) e as substitui por policies de
+   staff do próprio restaurante.
+
 ### 3) Rodar o `seed.sql` (dados de demonstração)
 1. No **SQL Editor** → **New query**, cole todo o `supabase/seed.sql`.
+   **Rode depois da migração 002** — o seed cria/atualiza o cadastro do
+   Restaurante Central na tabela `restaurants` e insere todos os dados
+   com o `restaurant_id` dele.
 2. Clique em **Run**. Ele cria 4 categorias, 10 pratos, 8 mesas
    (Mesa 1–8) e as configurações — rodízio **desativado** por padrão.
 3. A consulta no final do arquivo mostra as contagens
@@ -147,13 +204,19 @@ Os papéis **não** são criados sozinhos: rode no **SQL Editor**, trocando
 os UUIDs pelos que você copiou no passo 5:
 
 ```sql
--- Administrador (vê e edita tudo, entra na cozinha e no #/whats)
-insert into public.profiles (id, role)
-values ('UUID-DO-ADMIN', 'admin');
+-- Administrador master (restaurant_id NULL = vê e gerencia TODOS os restaurantes)
+insert into public.profiles (id, role, restaurant_id)
+values ('UUID-DO-ADMIN', 'admin', null);
 
--- Cozinha (só vê e move pedidos no quadro da cozinha)
-insert into public.profiles (id, role)
-values ('UUID-DA-COZINHA', 'kitchen');
+-- Cozinha do Restaurante Central (só vê e move pedidos dele)
+insert into public.profiles (id, role, restaurant_id)
+values ('UUID-DA-COZINHA', 'kitchen',
+  (select id from public.restaurants where slug = 'restaurante-central'));
+
+-- Admin de um só restaurante (ex.: Pizzaria Central):
+insert into public.profiles (id, role, restaurant_id)
+values ('UUID-DO-ADMIN-PIZZARIA', 'admin',
+  (select id from public.restaurants where slug = 'pizzaria-central'));
 ```
 
 Para conferir depois:
@@ -212,8 +275,12 @@ update public.profiles set role = 'admin' where id = 'UUID-DO-USUARIO';
    travada no checkout.
 5. Abra `…/?origem=whats` (ou o link que o agente da Bolten libera) e
    confira que o checkout pergunta retirada/delivery, endereço e pagamento.
-6. Apague o pedido de teste no Supabase (Table Editor → `orders`) quando
-   terminar — não há botão de apagar pedido no site, de propósito.
+6. Abra `…/?r=pizzaria-central` e confira o cardápio da pizzaria
+   (4 pizzas com tamanhos, esfiha, batata e bebidas); faça um pedido de
+   teste e confira que ele aparece só na cozinha da pizzaria e **não**
+   na cozinha do Restaurante Central.
+7. Apague os pedidos de teste no Supabase (Table Editor → `orders`)
+   quando terminar — não há botão de apagar pedido no site, de propósito.
 
 ---
 
@@ -228,7 +295,9 @@ update public.profiles set role = 'admin' where id = 'UUID-DO-USUARIO';
 ├── assets/                     # 13 fotos (hero, pratos, rodízio)
 ├── supabase/
 │   ├── schema.sql              # Tabelas, índices, RLS, Storage, Realtime
-│   └── seed.sql                # Restaurante Central: 4 cats, 10 pratos, 8 mesas
+│   ├── seed.sql                # Restaurante Central: 4 cats, 10 pratos, 8 mesas
+│   └── migrations/
+│       └── 002_multi_tenant.sql # Tabela restaurants, restaurant_id, RLS por restaurante, Pizzaria Central
 └── README.md
 ```
 
@@ -236,21 +305,28 @@ update public.profiles set role = 'admin' where id = 'UUID-DO-USUARIO';
 
 | Tabela | Para quê |
 |---|---|
-| `categories` | Categorias do cardápio: nome, ordem |
+| `restaurants` | Um cadastro por restaurante: `slug` (vai no link), nome, frase curta, endereço, horários, WhatsApp |
+| `categories` | Categorias do cardápio: nome, ordem — únicas **por restaurante** |
 | `dishes` | Pratos: categoria, nome, descrição, `price_cents`, `photo_url`, `addons` (jsonb), `rodizio_included`, `paused`, ordem |
-| `tables` | Mesas: `label` ("Mesa 1"), ordem |
-| `orders` | Pedidos: `channel` (mesa/whatsapp), `table_id`, `mode` (alacarte/rodizio), `people`, `customer_name`, `items` (jsonb, snapshot com preço), `total_cents`, `status`, `fulfillment`, `address`, `payment`, `change_for`, `notes` |
-| `settings` | Chave/valor: `rodizio_enabled`, `rodizio_price_cents`, `public_url`, `whatsapp_number`, `whatsapp_display`, `wa_btn_image_url`, `restaurant_name`, `address`, `hours` |
-| `profiles` | Papel de cada usuário do Auth: `id` (UUID de `auth.users`), `role` (`admin` \| `kitchen`) |
+| `tables` | Mesas: `label` ("Mesa 1"), ordem — únicas **por restaurante** |
+| `orders` | Pedidos: `restaurant_id`, `channel` (mesa/whatsapp), `table_id`, `mode` (alacarte/rodizio), `people`, `customer_name`, `items` (jsonb, snapshot com preço), `total_cents`, `status`, `fulfillment`, `address`, `payment`, `change_for`, `notes` |
+| `settings` | Chave/valor **por restaurante** (PK `restaurant_id, key`): `rodizio_enabled`, `rodizio_price_cents`, `public_url`, `wa_btn_image_url` (+ chaves legado de identidade, que o site não usa mais) |
+| `profiles` | Papel de cada usuário do Auth: `id` (UUID de `auth.users`), `role` (`admin` \| `kitchen`), `restaurant_id` (NULL = master) |
 
 ## Segurança (RLS)
 
-- **Leitura pública:** `categories`, `dishes`, `tables`, `settings`.
-- **Inserção pública:** `orders` (só com `status = 'novo'` e valores válidos)
-  — é o cliente pedindo, sem login.
+- **Leitura pública:** `restaurants`, `categories`, `dishes`, `tables`,
+  `settings`. A leitura é aberta e o **site sempre filtra pelo
+  restaurante da URL** — a RLS não conhece a URL.
+- **Inserção pública:** `orders` (só com `status = 'novo'`,
+  `restaurant_id` válido e valores válidos) — é o cliente pedindo, sem login.
 - **Leitura/atualização de pedidos:** só logado com papel `admin` ou
-  `kitchen` (funções `is_admin()` / `is_staff()`).
-- **Escrita de cardápio/mesas/settings:** só `admin`.
+  `kitchen` **do restaurante do pedido** (`is_staff()` +
+  `can_access_restaurant()`). As antigas policies "public read orders" e
+  "public update orders" foram removidas pela migração 002.
+- **Escrita de cardápio/mesas/settings:** só `admin` do restaurante
+  (`can_admin_restaurant()`); criar/editar/apagar `restaurants`: só o
+  master (admin com `restaurant_id` NULL).
 - **Storage `cardapio-images`:** leitura pública; upload/alteração/remoção
   só `admin`.
 - **Login:** Supabase Auth (e-mail + senha). Não existe mais PIN/código no
@@ -265,6 +341,18 @@ update public.profiles set role = 'admin' where id = 'UUID-DO-USUARIO';
 - **Supabase grátis:** 500 MB de banco, 1 GB de arquivos, 2 projetos ativos.
   Projetos pausam após 1 semana sem uso — basta reativar no painel.
 - **GitHub Pages grátis:** hospedagem do site estático.
+
+## Pendente (multi-tenant)
+
+- Criar os logins da **Pizzaria Central** (Auth → Add user + `profiles`
+  com role `admin`/`kitchen` e `restaurant_id` da pizzaria) — precisa da
+  sessão do Will no Supabase.
+- Verificação ao vivo depois de publicar: abrir `?r=pizzaria-central`,
+  pedir na mesa e no WhatsApp e conferir que cai só na cozinha da
+  pizzaria; trocar de restaurante no Adm como master; abrir sem `?r` e
+  conferir que continua o Restaurante Central.
+- Realtime de pedidos filtrado por restaurante (hoje o canal é geral e
+  o filtro é na leitura).
 
 ## Solução de problemas
 
