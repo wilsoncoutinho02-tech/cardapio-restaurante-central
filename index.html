@@ -810,7 +810,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         status:r.status, rodizio:(r.mode==="rodizio" ? (settings.rodizioPrice||8990) : 0), people:r.people||0,
         fulfill:r.fulfillment||"", address:r.address||"", payment:payMap[r.payment]||"",
         troco:r.change_for||"", obs:r.notes||"",
-        items:Array.isArray(r.items)?r.items:[], _totalCents:r.total_cents||0, _mode:r.mode};
+        items:(Array.isArray(r.items)?r.items:[]).map(function(it){ return {qty:(it.qty||1), name:(it.name||""), unit:(it.unit!=null?it.unit:(it.price_cents||0)), addons:(Array.isArray(it.addons)?it.addons:[]), obs:(it.obs||"")}; }), _totalCents:r.total_cents||0, _mode:r.mode};
     }
     function orderTotal(o){
       if (o._totalCents) return o._totalCents;
@@ -1569,7 +1569,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var src = o.source==="whats" ? '<span class="src wa">WhatsApp</span>' : '<span class="src">Mesa '+(o.table||"—")+"</span>";
       var items = o.items.map(function(it){
         var s = "<li><b>"+it.qty+"×</b> "+esc(it.name);
-        if (it.addons.length) s += '<br /><span class="ad">'+it.addons.map(esc).join("<br />")+"</span>";
+        var ad = it.addons||[]; if (ad.length) s += '<br /><span class="ad">'+ad.map(esc).join("<br />")+"</span>";
         if (it.obs) s += '<br /><span class="ad">Obs.: '+esc(it.obs)+"</span>";
         return s + "</li>";
       }).join("");
@@ -1592,7 +1592,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     function comandaHTML(o, fmt){
       var rows = o.items.map(function(it){
         var s = '<div style="display:flex;justify-content:space-between;gap:8px"><span><b>'+it.qty+"×</b> "+esc(it.name)+'</span><span>'+money(it.unit*it.qty)+"</span></div>";
-        it.addons.forEach(function(a){ s += '<div style="margin-left:14px;font-size:.92em">• '+esc(a)+"</div>"; });
+        (it.addons||[]).forEach(function(a){ s += '<div style="margin-left:14px;font-size:.92em">• '+esc(a)+"</div>"; });
         if (it.obs) s += '<div style="margin-left:14px;font-size:.92em"><b>Obs.: '+esc(it.obs)+"</b></div>";
         return s;
       }).join("");
