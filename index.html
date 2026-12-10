@@ -48,6 +48,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       *{box-sizing:border-box}
       [hidden]{display:none !important}
       html{scroll-behavior:smooth}
+      /* Guarda contra rolagem horizontal: 100vw inclui a barra de rolagem
+         classica, entao nada na pagina deve usar vw como largura. overflow-x
+         clip (e nao hidden) preserva o position:sticky do .topbar. */
+      html,body{overflow-x:hidden;overflow-x:clip}
       body{margin:0;background:var(--bg);color:var(--ink);font-family:"Manrope",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
       h1,h2,h3,.serif{font-family:"Playfair Display",Georgia,serif}
       button{font-family:inherit;cursor:pointer}
@@ -75,10 +79,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       .wa-float .disc{width:56px;height:56px;flex:0 0 56px;border-radius:50%;background:var(--green);border:3px solid var(--gold);box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;overflow:hidden}
       .wa-float .disc svg{width:30px;height:30px;fill:#fff}
       .wa-float .disc img{width:100%;height:100%;object-fit:cover}
-      @media (max-width:640px){.wa-float .lbl{display:none}.cartbar{left:12px;transform:none;max-width:calc(100vw - 96px)}}
+      @media (max-width:640px){.wa-float .lbl{display:none}.cartbar{left:12px;transform:none;max-width:calc(100% - 96px)}}
 
       /* ---------- hero ---------- */
-      .hero{position:relative;border-radius:0 0 28px 28px;overflow:hidden;margin:0 calc(50% - 50vw);width:100vw;max-width:100vw}
+      /* Hero em largura total sem 100vw: o <main> ja ocupa a viewport inteira,
+         entao width:100% basta — 100vw somava a largura da barra de rolagem
+         e gerava rolagem horizontal (~15px) no desktop. */
+      .hero{position:relative;border-radius:0 0 28px 28px;overflow:hidden;margin:0;width:100%;max-width:100%}
       .hero img.ph{width:100%;height:min(52vh,460px);object-fit:cover}
       .hero .veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,8,4,.25) 0%,rgba(10,8,4,.55) 55%,rgba(10,8,4,.92) 100%)}
       .hero-in{position:absolute;inset:auto 0 0 0;padding:26px 0 30px;color:#f7efdb}
@@ -161,7 +168,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       .cartbar.show{display:inline-flex}
       .drawer-veil{position:fixed;inset:0;background:rgba(5,4,2,.6);z-index:80;display:none}
       .drawer-veil.open{display:block}
-      .drawer{position:fixed;top:0;right:0;height:100dvh;width:min(430px,100vw);background:var(--bg2);z-index:90;display:none;flex-direction:column;border-left:1px solid var(--line)}
+      .drawer{position:fixed;top:0;right:0;height:100dvh;width:min(430px,100%);background:var(--bg2);z-index:90;display:none;flex-direction:column;border-left:1px solid var(--line)}
       .drawer.open{display:flex;animation:drawerIn .26s ease}
       @keyframes drawerIn{from{transform:translateX(40px);opacity:.4}to{transform:none;opacity:1}}
       .drawer header{padding:18px;border-bottom:1px solid var(--line-soft);display:flex;align-items:center;justify-content:space-between}
@@ -181,7 +188,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       /* ---------- modal ---------- */
       .modal-veil{position:fixed;inset:0;background:rgba(5,4,2,.65);z-index:100;display:none;align-items:flex-end;justify-content:center}
       .modal-veil.open{display:flex}
-      .modal{background:var(--bg2);width:min(560px,100vw);max-height:92dvh;overflow-y:auto;border-radius:22px 22px 0 0;border:1px solid var(--line);border-bottom:0}
+      .modal{background:var(--bg2);width:min(560px,100%);max-height:92dvh;overflow-y:auto;border-radius:22px 22px 0 0;border:1px solid var(--line);border-bottom:0}
       @media (min-width:640px){.modal-veil{align-items:center}.modal{border-radius:22px;border-bottom:1px solid var(--line)}}
       .modal .ph{position:relative}
       .modal .ph img{width:100%;height:230px;object-fit:cover}
@@ -687,6 +694,28 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       return s;
     }
 
+    /* =============== status dos pedidos e botao flutuante do WhatsApp =============== */
+    /* Eram usados em renderKitchenBoard, renderAdmOrders, syncWaPreview,
+       loadPublicData e init, mas nunca definidos — o ReferenceError
+       derrubava loadPublicData (banner falso de "Supabase nao configurado"),
+       abortava o init antes de showView() (rota #/cozinha instavel) e
+       deixava o quadro da cozinha em branco e o botao flutuante vazio. */
+    var STATUS = ["novo", "preparando", "pronto", "entregue"];
+    var STATUS_LABEL = {novo:"Recebido", preparando:"Preparando", pronto:"Pronto", entregue:"Entregue"};
+    /* Logotipo do WhatsApp (Simple Icons, CC0). Comeca exatamente com
+       "<svg " porque syncWaPreview faz .replace("<svg ", ...) para injetar
+       o tamanho/cor; sem fill fixo nos paths para o fill:#fff valer. */
+    var WA_ICON_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>';
+    /* Preenche o disco do botao flutuante: imagem customizada do Adm quando
+       houver, senao o icone padrao do WhatsApp. Segura se o elemento nao existir. */
+    function renderWaFloat(){
+      var disc = $("#waFloatDisc");
+      if (!disc) return;
+      disc.innerHTML = settings.waBtnImg
+        ? '<img src="'+esc(settings.waBtnImg)+'" alt="" />'
+        : WA_ICON_SVG;
+    }
+
     /* =============== Supabase (padrao do Sobrancelhas de Ouro) =============== */
     /* Cliente via CDN (UMD) + config.js com URL e anon key. NUNCA coloque a
        service_role key aqui. Sem config.js preenchido, isConfigured=false e
@@ -733,6 +762,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         else if (row.key==="hours" && v) settings.hours = v;
       });
     }
+    /* Rele so as settings do banco (leve, sem recarregar cardapio/pedidos).
+       Usado pelo showView ao entrar na rota cliente, para o cardapio publico
+       sempre refletir o banco — ex.: rodizio ligado/desligado no Adm. */
+    async function refreshSettings(){
+      if (!supabaseClient) return false;
+      try {
+        var r = await supabaseClient.from("settings").select("key,value");
+        if (r.error) throw r.error;
+        applySettings(r.data);
+        return true;
+      } catch(e){ return false; }
+    }
     async function loadPublicData(){
       if (!supabaseClient){ showConfigNotice(); return; }
       try {
@@ -764,7 +805,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     function mapOrderRow(r){
       var payMap = {pix:"Pix", cartao:"Cartão", dinheiro:"Dinheiro"};
       var t = r.created_at ? new Date(r.created_at) : new Date();
-      return {id:r.id, source:r.channel, table:tableNumById(r.table_id), name:r.customer_name||"",
+      return {id:r.id, source:(r.channel==="whatsapp" ? "whats" : r.channel), table:tableNumById(r.table_id), name:r.customer_name||"",
         time:("0"+t.getHours()).slice(-2)+":"+("0"+t.getMinutes()).slice(-2),
         status:r.status, rodizio:(r.mode==="rodizio" ? (settings.rodizioPrice||8990) : 0), people:r.people||0,
         fulfill:r.fulfillment||"", address:r.address||"", payment:payMap[r.payment]||"",
@@ -916,6 +957,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       $("#view-"+r).classList.add("active");
       $("#waFloatBtn").style.display = r==="cliente" ? "" : "none";
       window.scrollTo({top:0});
+      if (r==="cliente"){
+        /* Cardapio publico sempre reflete o banco: rele as settings ao entrar
+           na rota (ex.: rodizio ligado/desligado no Adm) e redesenha o
+           rodizio e o botao flutuante. Nao bloqueia a troca de rota. */
+        refreshSettings().then(function(ok){ if (ok){ renderRodizio(); renderWaFloat(); } });
+      }
       if (r==="cozinha") renderKitchen(); else stopKitchenLive();
       if (r==="adm") renderAdm();
       if (r==="whats") renderWhats();
@@ -1220,9 +1267,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         fulfill: fulfill, address: address, payment: payment, troco: troco,
         obs: $("#coObs") ? $("#coObs").value.trim() : "", items: items
       };
+      /* O banco so aceita channel 'mesa' | 'whatsapp' (CHECK + policy RLS
+         "public insert orders"): o coMode interno "whats" tem que ser
+         traduzido para "whatsapp" aqui — inserir "whats" violava a RLS e o
+         pedido nao salvava. mapOrderRow traduz de volta para "whats". */
+      var saved = false;
       if (supabaseClient){
         try {
-          var row = {channel:coMode, table_id:(table ? tableIdByNum(table) : null),
+          var row = {channel:(coMode==="whats" ? "whatsapp" : "mesa"), table_id:(table ? tableIdByNum(table) : null),
             mode:(rodizioPeople>0 ? "rodizio" : "alacarte"), people:(rodizioPeople||null),
             customer_name:(name||null), items:items, total_cents:totalCents, status:"novo",
             fulfillment:(coMode==="whats" ? fulfill : null), address:(address||null),
@@ -1230,13 +1282,22 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             notes:(order.obs||null)};
           var res = await supabaseClient.from("orders").insert(row).select("id").single();
           if (res.error) throw res.error;
-          order.id = res.data.id; order.savedInDb = true;
+          if (!res.data || !res.data.id) throw new Error("o banco não devolveu o id do pedido");
+          order.id = res.data.id; order.savedInDb = true; saved = true;
         } catch(e){
-          toast("Pedido registrado nesta tela, mas NÃO foi salvo no banco (" + (e.message||"erro") + ") — confira a conexão com o Supabase.");
+          /* Falha ao salvar: NAO empurra pedido local, NAO limpa o carrinho,
+             NAO mostra a confirmacao de sucesso e mantem o checkout aberto
+             para o cliente tentar de novo. Antes, o pedido local fingia
+             sucesso ("Ja esta na tela da cozinha") e divergia das
+             estatisticas do Adm, que leem so o banco. */
+          toast("Não foi possível salvar o pedido no banco (" + (e.message||"erro") + ") — o pedido NÃO foi enviado. Confira a conexão e tente de novo; o carrinho foi mantido.");
+          return;
         }
       } else {
-        toast("Supabase não configurado — o pedido NÃO foi salvo no banco (só aparece nesta tela).");
+        toast("Supabase não configurado — o pedido NÃO foi salvo no banco. Configure o Supabase para pedir.");
+        return;
       }
+      if (!saved) return;
       orders.unshift(order);
       cart = [];
       renderCart();
@@ -1838,29 +1899,77 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         renderWaFloat(); syncWaPreview();
         toast("Botão do WhatsApp voltou ao ícone padrão");
       });
-      $("#setRodOn").addEventListener("change", async function(e){ settings.rodizioOn = e.target.checked; await saveSetting("rodizio_enabled", settings.rodizioOn ? "true" : "false"); renderRodizio(); renderAdmStatsOnly(); toast(settings.rodizioOn ? "Rodízio ligado" : "Rodízio desligado"); });
-      $("#setRodPrice").addEventListener("change", async function(e){ var cents = reaisToCents(e.target.value); if (cents!=null){ settings.rodizioPrice = cents; await saveSetting("rodizio_price_cents", String(cents)); renderRodizio(); } });
+      $("#setRodOn").addEventListener("change", async function(e){
+        var want = e.target.checked;
+        settings.rodizioOn = want;
+        var ok = await saveSetting("rodizio_enabled", want ? "true" : "false");
+        if (!ok){
+          /* Salvamento falhou: reverte o checkbox e o estado, para o Adm nao
+             mostrar "ligado" quando o banco continua "desligado". O detalhe
+             do erro ja foi mostrado pelo toast do saveSetting. */
+          settings.rodizioOn = !want;
+          e.target.checked = !want;
+          renderRodizio();
+          toast("Rodízio não mudou — o salvamento falhou. Tente de novo.");
+          return;
+        }
+        renderRodizio(); renderAdmStatsOnly();
+        toast(want ? "Rodízio ligado e salvo" : "Rodízio desligado e salvo");
+      });
+      $("#setRodPrice").addEventListener("change", async function(e){
+        var cents = reaisToCents(e.target.value);
+        if (cents==null) return;
+        var prev = settings.rodizioPrice;
+        settings.rodizioPrice = cents;
+        var okPrice = await saveSetting("rodizio_price_cents", String(cents));
+        if (!okPrice){
+          settings.rodizioPrice = prev;
+          e.target.value = centsToReais(prev);
+          renderRodizio();
+          toast("Preço do rodízio não mudou — o salvamento falhou.");
+          return;
+        }
+        renderRodizio();
+        toast("Preço do rodízio salvo");
+      });
     }
     function renderAdmStatsOnly(){ if (unlocked.adm) renderAdm(); }
 
     /* =============== início =============== */
     (async function init(){
-      if (!isConfigured) showConfigNotice();
-      await refreshSession();
-      await loadPublicData();
-      if (lockedTable){
-        var chip = $("#mesaChip");
-        chip.hidden = false;
-        chip.innerHTML = "📍 Você está na <b>Mesa "+lockedTable+'</b> &nbsp;<button type="button" id="chipTrocar">Trocar</button>';
-        $("#chipTrocar").addEventListener("click", function(){
-          lockedTable = null; chip.hidden = true;
-          rafaSay("Sem problema! Mesa liberada — no fechamento do pedido você escolhe a mesa certa. 😉", false);
-        });
+      /* showView() tem que rodar SEMPRE, mesmo que algum render falhe no
+         meio do init: sem isso a rota (#/cozinha, #/adm, #/whats) nunca era
+         ativada na carga direta e a pagina caia no cardapio publico. Por
+         isso a sequencia de renders fica no try e a ativacao da rota no
+         finally — e, se ate o showView falhar, a rota cliente e forcada. */
+      try {
+        if (!isConfigured) showConfigNotice();
+        await refreshSession();
+        await loadPublicData();
+        if (lockedTable){
+          var chip = $("#mesaChip");
+          chip.hidden = false;
+          chip.innerHTML = "📍 Você está na <b>Mesa "+lockedTable+'</b> &nbsp;<button type="button" id="chipTrocar">Trocar</button>';
+          $("#chipTrocar").addEventListener("click", function(){
+            lockedTable = null; chip.hidden = true;
+            rafaSay("Sem problema! Mesa liberada — no fechamento do pedido você escolhe a mesa certa. 😉", false);
+          });
+        }
+        $("#kvMenuLink").textContent = menuPublicLink();
+        renderCats(); renderMenu(); renderRodizio(); renderCart(); refreshWaLinks(); renderWaFloat();
+        rafaStart();
+      } catch(e){
+        try { toast("Alguma parte da página falhou ao carregar: " + (e.message||e)); } catch(_){}
+      } finally {
+        try {
+          showView();
+        } catch(e2){
+          try {
+            $$(".view").forEach(function(v){ v.classList.remove("active"); });
+            $("#view-cliente").classList.add("active");
+          } catch(_){}
+        }
       }
-      $("#kvMenuLink").textContent = menuPublicLink();
-      renderCats(); renderMenu(); renderRodizio(); renderCart(); refreshWaLinks(); renderWaFloat();
-      rafaStart();
-      showView();
     })();
     </script>
   </body>
