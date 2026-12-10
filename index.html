@@ -1537,6 +1537,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       $("#kitchenGate").innerHTML = "";
       $("#kitchenBoard").hidden = false;
       if (!isConfigured){ $("#kanban").innerHTML = '<div class="empty">Supabase não configurado — os pedidos não chegam à cozinha. Veja o aviso no topo da página.</div>'; return; }
+      /* Desenha as colunas NA HORA (vazias, se for o caso) e preenche quando
+         os pedidos chegarem: antes, se a busca demorasse, o quadro ficava
+         em branco sem nada. O polling de 15s tambem passa a rodar desde ja. */
+      renderKitchenBoard();
       loadOrders().then(function(){ renderKitchenBoard(); });
     }
     function renderKitchenBoard(){
