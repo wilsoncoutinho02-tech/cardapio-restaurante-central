@@ -393,7 +393,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           </div>
         </section>
 
-        <section id="rodizioSection" aria-labelledby="rodTitle">
+        <section id="rodizioSection" aria-labelledby="rodTitle" style="display:none">
           <div class="rodizio">
             <img src="assets/rodizio.webp" alt="Espetos de carnes variadas assando na brasa, no estilo rodízio" />
             <div class="rodizio-in">
@@ -1274,16 +1274,20 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var saved = false;
       if (supabaseClient){
         try {
-          var row = {channel:(coMode==="whats" ? "whatsapp" : "mesa"), table_id:(table ? tableIdByNum(table) : null),
+          /* O insert anonimo NAO pode pedir o id de volta (.select()): o
+             RETURNING exige permissao de leitura da linha e o anonimo nao
+             le pedidos (so admin/cozinha leem). Por isso o id e gerado
+             aqui no cliente e enviado junto — o insert simples funciona. */
+          var newId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function(c){ var r = Math.random()*16|0; return (c==="x" ? r : (r&0x3|0x8)).toString(16); });
+          var row = {id:newId, channel:(coMode==="whats" ? "whatsapp" : "mesa"), table_id:(table ? tableIdByNum(table) : null),
             mode:(rodizioPeople>0 ? "rodizio" : "alacarte"), people:(rodizioPeople||null),
             customer_name:(name||null), items:items, total_cents:totalCents, status:"novo",
             fulfillment:(coMode==="whats" ? fulfill : null), address:(address||null),
             payment:(coMode==="whats" ? payDb : null), change_for:(troco||null),
             notes:(order.obs||null)};
-          var res = await supabaseClient.from("orders").insert(row).select("id").single();
+          var res = await supabaseClient.from("orders").insert(row);
           if (res.error) throw res.error;
-          if (!res.data || !res.data.id) throw new Error("o banco não devolveu o id do pedido");
-          order.id = res.data.id; order.savedInDb = true; saved = true;
+          order.id = newId; order.savedInDb = true; saved = true;
         } catch(e){
           /* Falha ao salvar: NAO empurra pedido local, NAO limpa o carrinho,
              NAO mostra a confirmacao de sucesso e mantem o checkout aberto
