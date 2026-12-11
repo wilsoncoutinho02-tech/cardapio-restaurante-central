@@ -1153,6 +1153,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       $$("#cats button").forEach(function(b){ b.addEventListener("click", function(){ activeCat=b.getAttribute("data-cat"); renderCats(); renderMenu(); }); });
     }
     function renderMenu(){
+      var actPh = []; for (var i=0;i<DISHES.length;i++){ if (DISHES[i].active) actPh.push(DISHES[i].name); }
+      var si = $("#searchInput");
+      if (si) si.placeholder = actPh.length > 1 ? "Buscar no cardápio… ex.: " + actPh[0].toLowerCase() + ", " + actPh[1].toLowerCase() : "Buscar no cardápio…";
+      var ri = $("#rafaInput");
+      if (ri && actPh.length) ri.placeholder = "Pergunte ao Rafa… ex.: tem " + actPh[0].toLowerCase() + "?";
       var list = DISHES.filter(function(d){
         if (!d.active) return false;
         if (activeCat!=="Tudo" && d.cat!==activeCat) return false;
