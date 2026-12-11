@@ -4,8 +4,14 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark light" />
-    <link rel="icon" href="data:," />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23131009'/%3E%3Ctext x='32' y='42' font-family='Arial,sans-serif' font-size='28' font-weight='bold' fill='%23d4af37' text-anchor='middle'%3Ecf%3C/text%3E%3C/svg%3E" />
     <title>Cardápio — Restaurante Central</title>
+    <meta name="description" content="Peça na mesa pelo QR code ou no WhatsApp. Cardápio digital com garçom de IA para restaurantes, pizzarias e lanchonetes." />
+    <meta property="og:title" content="Conect Food — Cardápio digital com garçom de IA" />
+    <meta property="og:description" content="Peça na mesa pelo QR code ou no WhatsApp. Cardápio digital com garçom de IA para restaurantes, pizzarias e lanchonetes." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://wilsoncoutinho02-tech.github.io/cardapio-restaurante-central/assets/hero.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -342,7 +348,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
     <!-- ================= CLIENTE ================= -->
     <main class="view active" id="view-cliente">
-      <div class="hero">
+      <div class="hero" style="visibility:hidden">
         <img class="ph" id="heroImg" src="assets/hero.jpg" alt="Salão do Restaurante Central à noite, mesas postas e iluminação quente" />
         <div class="veil"></div>
         <div class="hero-in">
@@ -382,7 +388,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 <button type="button" data-q="O que você recomenda hoje?">O que você recomenda?</button>
                 <button type="button" id="rafaRodizioBtn" data-q="Como funciona o rodízio?">Como funciona o rodízio?</button>
                 <button type="button" data-q="Quais são os pratos principais?">Ver pratos principais</button>
-                <button type="button" data-q="Vocês têm sobremesa?">Tem sobremesa?</button>
+                <button type="button" id="rafaDessertBtn" data-q="Vocês têm sobremesa?">Tem sobremesa?</button>
               </div>
               <form class="chat-form" id="rafaForm">
                 <input id="rafaInput" type="text" placeholder="Pergunte ao Rafa… ex.: tem feijoada?" autocomplete="off" />
@@ -398,7 +404,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             <div class="rodizio-in">
               <span class="tag">Fins de semana</span>
               <h3 id="rodTitle">Rodízio de carnes na brasa</h3>
-              <p>Picanha, alcatra, fraldinha, linguiça artesanal e coração, passando na sua mesa sem parar — com buffet de saladas, acompanhamentos e os pratos marcados com “no rodízio”.</p>
+              <p id="rodizioDesc">Picanha, alcatra, fraldinha, linguiça artesanal e coração, passando na sua mesa sem parar — com buffet de saladas, acompanhamentos e os pratos marcados com “no rodízio”.</p>
               <ul>
                 <li>Cortes nobres cortados na mesa, no seu ponto</li>
                 <li>Buffet completo de saladas e acompanhamentos</li>
@@ -808,6 +814,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var as = $("#admSub"); if (as) as.textContent = "Gerenciando: " + name + " — cardápio, mesas, rodízio e pedidos.";
       var pb = $("#promptBox"); if (pb) pb.textContent = buildPromptText();
       var fl = $("#waFloatBtn"); if (fl) fl.setAttribute("aria-label", "Falar com o " + name + " no WhatsApp");
+      var hb = document.querySelector(".hero"); if (hb) hb.style.visibility = "visible";
     }
     function setCurrentRestaurant(row){
       currentRestaurant = row;
@@ -1109,6 +1116,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var params = new URLSearchParams(location.search);
     var mesaParam = parseInt(params.get("mesa"), 10);
     var lockedTable = (!isNaN(mesaParam) && mesaParam>=1 && mesaParam<=99) ? mesaParam : null;
+    var viaWhats = params.get("origem")==="whats" && !lockedTable;
 
     /* =============== rotas (#/pagina) — a página pública é só o cardápio =============== */
     var unlocked = {cozinha:false, adm:false, whats:false};
@@ -1154,6 +1162,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
     function renderMenu(){
       var actPh = []; for (var i=0;i<DISHES.length;i++){ if (DISHES[i].active) actPh.push(DISHES[i].name); }
+      var hasDessert = false;
+      for (var i=0;i<DISHES.length;i++){ if (DISHES[i].active && (DISHES[i].cat||"").toLowerCase().indexOf("sobremesa")>=0){ hasDessert = true; break; } }
+      var db = $("#rafaDessertBtn"); if (db) db.style.display = hasDessert ? "" : "none";
       var si = $("#searchInput");
       if (si) si.placeholder = actPh.length > 1 ? "Buscar no cardápio… ex.: " + actPh[0].toLowerCase() + ", " + actPh[1].toLowerCase() : "Buscar no cardápio…";
       var ri = $("#rafaInput");
@@ -1181,6 +1192,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     function renderRodizio(){
       $("#rodizioSection").style.display = settings.rodizioOn ? "" : "none";
       $("#rodizioPrice").textContent = money(settings.rodizioPrice);
+      var rd = $("#rodizioDesc");
+      if (rd) rd.textContent = (!currentRestaurant || currentRestaurant.slug === "restaurante-central")
+        ? "Picanha, alcatra, fraldinha, linguiça artesanal e coração, passando na sua mesa sem parar — com buffet de saladas, acompanhamentos e os pratos marcados com “no rodízio”."
+        : "Carnes na brasa, acompanhamentos e muito mais.";
       var hs = $("#heroSub");
       if (hs) hs.textContent = settings.rodizioOn
         ? "Pratos feitos na hora, rodízio de carnes aos fins de semana e um cardápio que você monta do seu jeito — com acréscimos, ponto da carne e tudo mais."
@@ -1316,7 +1331,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     /* =============== checkout =============== */
     /* QR code da mesa (?mesa=N): cliente está no local → só a mesa, sem perguntas extras.
        Cardápio do WhatsApp (?origem=whats): pergunta retirada/delivery, endereço e pagamento. */
-    var viaWhats = params.get("origem")==="whats" && !lockedTable;
     var coMode = lockedTable ? "mesa" : (viaWhats ? "whats" : "mesa");
     var coFulfill = "retirada";
     var coPay = "Pix";
@@ -1549,14 +1563,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     function rafaAnswer(qRaw){
       var q = qRaw.toLowerCase();
       function findDish(word){ for (var i=0;i<DISHES.length;i++){ if (DISHES[i].active && DISHES[i].name.toLowerCase().indexOf(word)>=0) return DISHES[i]; } return null; }
+      var firstDish = null;
+      for (var i=0;i<DISHES.length;i++){ if (DISHES[i].active){ firstDish = DISHES[i]; break; } }
+      function firstSug(){ return firstDish ? (" o destaque é " + firstDish.name + " (" + money(firstDish.price) + ")") : ""; }
       if (/(rodízio|rodizio)/.test(q)){
         return settings.rodizioOn
-          ? "O rodízio funciona assim: por " + money(settings.rodizioPrice) + " por pessoa, os cortes (picanha, alcatra, fraldinha, linguiça e coração) passam na sua mesa sem parar, no ponto que você pedir, com buffet de saladas e acompanhamentos liberado. É só tocar em “Adicionar rodízio” no cardápio. 🍖"
-          : "Hoje o rodízio está desligado, mas o à la carte está completo — a picanha na brasa sai individual e é a mesma do rodízio. 😉";
+          ? "O rodízio funciona assim: por " + money(settings.rodizioPrice) + " por pessoa, os cortes passam na sua mesa sem parar, no ponto que você pedir, com buffet de saladas e acompanhamentos liberado. É só tocar em “Adicionar rodízio” no cardápio. 🍖"
+          : "No momento a gente não tem rodízio — mas o cardápio à la carte está completo, dá uma olhada nos pratos principais. 😉";
       }
-      if (/(feijoada)/.test(q)){ var d1 = findDish("feijoada"); if (!d1) return "Hoje a feijoada não está no cardápio — dá uma olhada nos pratos principais, a picanha na brasa está saindo muito. 😉"; return "Temos sim! A " + d1.name + " (" + money(d1.price) + ") vem completa: arroz, couve, farofa, laranja e vinagrete. Quer que eu coloque no seu pedido? É só tocar em Adicionar no cardápio."; }
-      if (/(sobremesa|doce|petit|chocolate)/.test(q)){ var d2 = findDish("petit"); if (!d2) return "De sobremesa, dá uma olhada na seção de sobremesas do cardápio — tem sempre uma opção pra fechar a refeição. 😋"; return "De sobremesa, o sucesso é o " + d2.name + " (" + money(d2.price) + "): bolinho de chocolate com o centro cremoso e sorvete de creme. Combina demais depois da picanha. 😋"; }
-      if (/(camar)/.test(q)){ var dc = findDish("risoto"); if (!dc) return "Hoje não temos prato de camarão no cardápio — a picanha na brasa e o salmão grelhado são os destaques. 😉"; return "Com camarão temos o " + dc.name + " (" + money(dc.price) + "). Dá uma olhada na seção de principais. 🍤"; }
+      if (/(feijoada)/.test(q)){ var d1 = findDish("feijoada"); if (!d1) return "Hoje a feijoada não está no cardápio." + (firstDish ? " Dá uma olhada nos pratos principais —" + firstSug() + ". 😉" : " Dá uma olhada nos pratos principais. 😉"); return "Temos sim! A " + d1.name + " (" + money(d1.price) + ")" + (d1.desc ? " — " + d1.desc : "") + " Quer que eu coloque no seu pedido? É só tocar em Adicionar no cardápio."; }
+      if (/(sobremesa|doce|petit|chocolate)/.test(q)){ var d2 = findDish("petit"); if (!d2) return "No momento não temos sobremesa no cardápio — mas os pratos principais estão completos, dá uma olhada. 😋"; return "De sobremesa, o sucesso é o " + d2.name + " (" + money(d2.price) + ")" + (d2.desc ? ": " + d2.desc : "") + " Combina demais pra fechar a refeição. 😋"; }
+      if (/(camar)/.test(q)){ var dc = findDish("risoto"); if (!dc) return "Hoje não temos prato de camarão no cardápio." + (firstDish ? " Mas" + firstSug() + ". 😉" : " Dá uma olhada nos pratos principais. 😉"); return "Com camarão temos o " + dc.name + " (" + money(dc.price) + "). Dá uma olhada na seção de principais. 🍤"; }
       if (/(principal|prato|recomend|sugest|fome|comer)/.test(q)){
         var act = []; for (var j=0;j<DISHES.length;j++){ if (DISHES[j].active) act.push(DISHES[j]); }
         if (!act.length) return "Hoje o cardápio está sendo atualizado — dá uma olhada nas categorias pra ver o que tem. 😉";
@@ -1564,12 +1581,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         return "Minha recomendação de hoje: " + rec.name + " (" + money(rec.price) + "). Toque no prato no cardápio pra ver os detalhes e os acréscimos. 😋";
       }
       if (/(horário|horario|abre|fecha|funcionamento)/.test(q)){ return "Funcionamos " + settings.hours + "." + (settings.rodizioOn ? " O rodízio é aos fins de semana. ⏰" : " ⏰"); }
-      if (/(delivery|entrega|retirada)/.test(q)){ return "Aqui na mesa, o pedido sai direto pra cozinha. 🍽️ Pra delivery ou retirada, chama a gente no WhatsApp " + WA_DISPLAY + ": lá o atendente pergunta o endereço e a forma de pagamento e libera o cardápio pra você montar o pedido."; }
-      if (/(pagamento|pix|cartão|cartao|pagar)/.test(q)){ return "Aceitamos Pix, cartão de crédito e débito e dinheiro. O pagamento é feito na mesa ou no balcão, depois que você come — sem pressa. 💳"; }
+      if (/(delivery|entrega|retirada)/.test(q)){
+        if (viaWhats) return "Seu pedido vai direto pra cozinha quando você confirmar aqui no cardápio. 🍽️ Você escolhe retirada no balcão ou delivery na hora de fechar — e o endereço e o pagamento são combinados no WhatsApp " + WA_DISPLAY + ".";
+        return "Aqui na mesa, o pedido sai direto pra cozinha. 🍽️ Pra delivery ou retirada, chama a gente no WhatsApp " + WA_DISPLAY + ": lá o atendente pergunta o endereço e a forma de pagamento e libera o cardápio pra você montar o pedido.";
+      }
+      if (/(pagamento|pix|cartão|cartao|pagar)/.test(q)){
+        if (viaWhats) return "Aceitamos Pix, cartão de crédito e débito e dinheiro. Você escolhe a forma de pagamento antes de montar o pedido — e paga na entrega ou na retirada. 💳";
+        return "Aceitamos Pix, cartão de crédito e débito e dinheiro. O pagamento é feito na mesa ou no balcão, depois que você come — sem pressa. 💳";
+      }
       if (/(whats|zap|telefone|número|numero)/.test(q)){ return "Nosso WhatsApp é o " + WA_DISPLAY + ". Por lá, o atendente virtual passa as informações e libera o link deste cardápio pra você montar o pedido — ele cai na mesma cozinha daqui. 📱"; }
       if (/(oi|olá|ola|boa noite|boa tarde|bom dia)/.test(q)){ return "Olá! Que bom te ver por aqui. Quer que eu te conte os destaques de hoje ou prefere ir direto ao cardápio?"; }
       if (/(obrigad|valeu)/.test(q)){ return "Eu que agradeço! Se precisar de mais alguma coisa, é só chamar. Bom apetite! 🍽️"; }
-      return "Boa pergunta! Consigo te ajudar com o cardápio, o rodízio, horários e pagamentos. Se for algo muito específico, chama a gente no WhatsApp " + WA_DISPLAY + " que um atendente continua com você. Enquanto isso, que tal a Picanha na Brasa? É a mais pedida da casa. 😉";
+      return "Boa pergunta! Consigo te ajudar com o cardápio, o rodízio, horários e pagamentos. Se for algo muito específico, chama a gente no WhatsApp " + WA_DISPLAY + " que um atendente continua com você." + (firstDish ? " Enquanto isso, que tal o " + firstDish.name + " (" + money(firstDish.price) + ")? É um dos mais pedidos da casa. 😉" : " 😉");
     }
     $("#rafaForm").addEventListener("submit", function(e){
       e.preventDefault();
@@ -1668,7 +1691,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         return;
       }
       if (/(horário|horario|abre|fecha|funcionamento)/.test(q)){ waSay("Funcionamos " + settings.hours + ". ⏰", false); return; }
-      if (/(pagamento|pix|cartão|cartao)/.test(q)){ waSay("Aceitamos Pix, cartão de crédito e débito e dinheiro. No pedido pelo cardápio, você paga na entrega ou na mesa. 💳", false); return; }
+      if (/(pagamento|pix|cartão|cartao)/.test(q)){ waSay("Aceitamos Pix, cartão de crédito e débito e dinheiro. Você escolhe a forma de pagamento antes de montar o pedido — e paga na entrega ou na retirada. 💳", false); return; }
       if (/(pedido|pedir|quero|fome)/.test(q)){ waAskOrderStart(); return; }
       if (/(delivery|entrega|retirada)/.test(q)){ waSay("Atendemos dos dois jeitos: retirada no balcão e delivery. 🛵", false); waAskOrderStart(); return; }
       if (/(humano|atendente|pessoa|falar com alguém|falar com alguem)/.test(q)){ waSay("Sem problema! Vou transferir sua conversa para um atendente da casa. Só um instante, por favor. 🙋", false); return; }
