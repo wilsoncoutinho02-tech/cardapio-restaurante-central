@@ -331,7 +331,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     <div class="topbar">
       <div class="wrap topbar-in">
         <div class="brand">
-          <span class="name">Restaurante <em>Central</em></span>
+          <span class="name" id="brandName">Restaurante <em>Central</em></span>
           <span class="open-dot">Aberto · até 23h</span>
         </div>
       </div>
@@ -347,8 +347,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         <div class="veil"></div>
         <div class="hero-in">
           <div class="wrap">
-            <h1>Cozinha brasileira<br />com <em>alma de brasa</em></h1>
-            <p>Pratos feitos na hora, rodízio de carnes aos fins de semana e um cardápio que você monta do seu jeito — com acréscimos, ponto da carne e tudo mais.</p>
+            <h1 id="heroTitle">Cozinha brasileira<br />com <em>alma de brasa</em></h1>
+            <p id="heroSub">Pratos feitos na hora, rodízio de carnes aos fins de semana e um cardápio que você monta do seu jeito — com acréscimos, ponto da carne e tudo mais.</p>
             <div class="chips" id="heroChips">
               <span class="chip" id="mesaChip" hidden></span>
               <span class="chip" id="heroHours">Ter a dom · 11h às 23h</span>
@@ -372,7 +372,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
               <p>Assim que você escaneia o QR code da mesa, o Rafa se apresenta, sugere os pratos do dia e monta seu pedido com você.</p>
               <ul>
                 <li>Conhece todos os pratos, preços e acréscimos</li>
-                <li>Explica o rodízio e como ele funciona</li>
+                <li id="rafaRodizioLi">Explica o rodízio e como ele funciona</li>
                 <li>Fecha o pedido e manda direto pra cozinha</li>
               </ul>
             </div>
@@ -380,7 +380,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
               <div class="chat-log" id="rafaLog" aria-live="polite"></div>
               <div class="quick" id="rafaQuick">
                 <button type="button" data-q="O que você recomenda hoje?">O que você recomenda?</button>
-                <button type="button" data-q="Como funciona o rodízio?">Como funciona o rodízio?</button>
+                <button type="button" id="rafaRodizioBtn" data-q="Como funciona o rodízio?">Como funciona o rodízio?</button>
                 <button type="button" data-q="Quais são os pratos principais?">Ver pratos principais</button>
                 <button type="button" data-q="Vocês têm sobremesa?">Tem sobremesa?</button>
               </div>
@@ -459,7 +459,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                   <button type="button" data-q="Oi!">Oi!</button>
                   <button type="button" data-q="Me manda o cardápio">Me manda o cardápio</button>
                   <button type="button" data-q="Qual o horário de funcionamento?">Horários</button>
-                  <button type="button" data-q="Vocês têm rodízio?">Tem rodízio?</button>
+                  <button type="button" id="waRodizioBtn" data-q="Vocês têm rodízio?">Tem rodízio?</button>
                   <button type="button" data-q="Quero fazer um pedido">Quero pedir</button>
                 </div>
                 <form class="phone-form" id="waForm">
@@ -478,7 +478,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                   <dt>Agente</dt><dd>Bolten · <span class="status on">configurado p/ teste</span></dd>
                   <dt>Nome do agente</dt><dd id="waAgentName">Central — atendente virtual do Restaurante Central</dd>
                   <dt>Link do cardápio</dt><dd id="kvMenuLink">endereço público definido no Adm → Mesas, com ?origem=whats (é esse link que o agente libera)</dd>
-                  <dt>Base de conhecimento</dt><dd>Cardápio completo com preços e acréscimos, horários, rodízio e formas de pagamento</dd>
+                  <dt>Base de conhecimento</dt><dd id="waKbRodizio">Cardápio completo com preços e acréscimos, horários, rodízio e formas de pagamento</dd>
                   <dt>Entrega do pedido</dt><dd>Agente pergunta retirada/delivery, endereço e pagamento → cliente monta no cardápio → pedido entra na cozinha com origem “WhatsApp” e essas informações</dd>
                   <dt>Webhook Bolten</dt><dd>Evento “Oportunidade ganha” → envia o pedido ao sistema (integração a validar no teste real)</dd>
                 </dl>
@@ -491,7 +491,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 <h3>Como o atendimento funciona</h3>
                 <ol class="steps">
                   <li><span><b>Cliente chama no WhatsApp</b> do restaurante e o agente da Bolten responde na hora, se apresentando.</span></li>
-                  <li><span><b>O agente passa as informações</b> — horários, rodízio, formas de pagamento — usando a base de conhecimento do restaurante.</span></li>
+                  <li><span id="waStepRodizio"><b>O agente passa as informações</b> — horários, rodízio, formas de pagamento — usando a base de conhecimento do restaurante.</span></li>
                   <li><span><b>Antes do link, ele pergunta o essencial:</b> retirada no balcão ou delivery? Se for delivery, pede o endereço completo. E a forma de pagamento — Pix, cartão ou dinheiro (com troco, se precisar).</span></li>
                   <li><span><b>Depois ele libera o link do cardápio.</b> O cliente abre, monta o pedido com fotos, preços e acréscimos, e confirma — as respostas já vão junto.</span></li>
                   <li><span><b>O pedido cai na cozinha</b> marcado como “WhatsApp”, com retirada/delivery, endereço e pagamento — junto com os pedidos das mesas, e pode ser impresso em térmica ou A4.</span></li>
@@ -510,7 +510,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 <h3>Roteiro do teste</h3>
                 <ul class="checklist">
                   <li class="done"><span class="box"></span><span>Número de teste definido: +55 14 98198-6482 (número do Will, ambiente de teste).</span></li>
-                  <li class="done"><span class="box"></span><span>Cardápio público pronto, com fotos, preços, acréscimos e rodízio — é o link que o agente libera.</span></li>
+                  <li class="done"><span class="box"></span><span id="waCheckMenu">Cardápio público pronto, com fotos, preços, acréscimos e rodízio — é o link que o agente libera.</span></li>
                   <li class="done"><span class="box"></span><span id="waCheckPrompt">Prompt e base de conhecimento do agente redigidos com os dados do Restaurante Central.</span></li>
                   <li><span class="box"></span><span>Colar o prompt na Bolten, subir o cardápio na base de conhecimento e cadastrar o link nos Links Úteis.</span></li>
                   <li><span class="box"></span><span>Ligar o agente na Bolten e mandar um “Oi” do seu celular para o número de teste.</span></li>
@@ -778,6 +778,21 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       settings.whatsappNumber = waNum; settings.whatsappDisplay = waDisp;
       WA_NUMBER = waNum; WA_DISPLAY = waDisp;
       document.title = "Cardápio — " + name;
+      var bn = $("#brandName");
+      if (bn){
+        var bp = name.split(" ");
+        bn.innerHTML = bp.length > 1 ? esc(bp[0]) + " <em>" + esc(bp.slice(1).join(" ")) + "</em>" : esc(name);
+      }
+      var ht = $("#heroTitle");
+      if (ht && tagline){
+        var ci = tagline.indexOf(", ");
+        if (ci > 0) ht.innerHTML = esc(tagline.slice(0, ci+1)) + "<br /><em>" + esc(tagline.slice(ci+2)) + "</em>";
+        else {
+          var cm = tagline.toLowerCase().lastIndexOf(" com ");
+          if (cm > 0) ht.innerHTML = esc(tagline.slice(0, cm)) + "<br />com <em>" + esc(tagline.slice(cm+5)) + "</em>";
+          else ht.textContent = tagline;
+        }
+      }
       var fn = $("#footName"); if (fn) fn.textContent = name;
       var ft = $("#footTagline"); if (ft) ft.textContent = tagline;
       var fh = $("#footHours"); if (fh) fh.textContent = hours;
@@ -1161,6 +1176,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     function renderRodizio(){
       $("#rodizioSection").style.display = settings.rodizioOn ? "" : "none";
       $("#rodizioPrice").textContent = money(settings.rodizioPrice);
+      var hs = $("#heroSub");
+      if (hs) hs.textContent = settings.rodizioOn
+        ? "Pratos feitos na hora, rodízio de carnes aos fins de semana e um cardápio que você monta do seu jeito — com acréscimos, ponto da carne e tudo mais."
+        : "Pratos feitos na hora e um cardápio que você monta do seu jeito — com acréscimos e tudo mais.";
+      var rr = $("#rafaRodizioLi"); if (rr) rr.style.display = settings.rodizioOn ? "" : "none";
+      var rb = $("#rafaRodizioBtn"); if (rb) rb.style.display = settings.rodizioOn ? "" : "none";
+      var wb = $("#waRodizioBtn"); if (wb) wb.style.display = settings.rodizioOn ? "" : "none";
+      var k1 = $("#waKbRodizio"); if (k1) k1.textContent = settings.rodizioOn ? "Cardápio completo com preços e acréscimos, horários, rodízio e formas de pagamento" : "Cardápio completo com preços e acréscimos, horários e formas de pagamento";
+      var k2 = $("#waStepRodizio"); if (k2) k2.innerHTML = settings.rodizioOn ? "<b>O agente passa as informações</b> — horários, rodízio, formas de pagamento — usando a base de conhecimento do restaurante." : "<b>O agente passa as informações</b> — horários e formas de pagamento — usando a base de conhecimento do restaurante.";
+      var k3 = $("#waCheckMenu"); if (k3) k3.textContent = settings.rodizioOn ? "Cardápio público pronto, com fotos, preços, acréscimos e rodízio — é o link que o agente libera." : "Cardápio público pronto, com fotos, preços e acréscimos — é o link que o agente libera.";
     }
     $("#rodizioAdd").addEventListener("click", function(){
       openRodizioModal();
@@ -1508,7 +1533,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (rafaStarted) return; rafaStarted = true;
       if (!isConfigured){ rafaSay("Olá! Eu sou o Rafa, garçom aqui do " + settings.restaurantName + ". 👋\n\nO cardápio ainda não está configurado: o administrador precisa preencher o config.js com a URL e a chave do Supabase (ver README.md). Assim que estiver pronto, eu apresento os pratos pra você.", false); return; }
       var mesaTxt = lockedTable ? " Vi que você está na Mesa " + lockedTable + " — já deixo ela marcada no seu pedido." : "";
-      rafaSay("Boa noite! Eu sou o Rafa, garçom aqui do " + settings.restaurantName + ". 👋" + mesaTxt + "\n\nPosso te apresentar o cardápio: hoje a picanha na brasa está saindo muito, e nos fins de semana tem o rodízio por " + money(settings.rodizioPrice) + " por pessoa. O que você está com vontade de comer?");
+      var firstDish = null;
+      for (var i=0;i<DISHES.length;i++){ if (DISHES[i].active){ firstDish = DISHES[i]; break; } }
+      var greet = "Boa noite! Eu sou o Rafa, garçom aqui do " + settings.restaurantName + ". 👋" + mesaTxt + "\n\nPosso te apresentar o cardápio:";
+      greet += firstDish ? (" hoje o destaque é " + firstDish.name + " (" + money(firstDish.price) + ")") : " os pratos estão saindo na hora";
+      if (settings.rodizioOn) greet += ", e nos fins de semana tem o rodízio por " + money(settings.rodizioPrice) + " por pessoa";
+      greet += ". O que você está com vontade de comer?";
+      rafaSay(greet);
     }
     function rafaAnswer(qRaw){
       var q = qRaw.toLowerCase();
@@ -1522,9 +1553,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (/(sobremesa|doce|petit|chocolate)/.test(q)){ var d2 = findDish("petit"); if (!d2) return "De sobremesa, dá uma olhada na seção de sobremesas do cardápio — tem sempre uma opção pra fechar a refeição. 😋"; return "De sobremesa, o sucesso é o " + d2.name + " (" + money(d2.price) + "): bolinho de chocolate com o centro cremoso e sorvete de creme. Combina demais depois da picanha. 😋"; }
       if (/(camar)/.test(q)){ var dc = findDish("risoto"); if (!dc) return "Hoje não temos prato de camarão no cardápio — a picanha na brasa e o salmão grelhado são os destaques. 😉"; return "Com camarão temos o " + dc.name + " (" + money(dc.price) + "). Dá uma olhada na seção de principais. 🍤"; }
       if (/(principal|prato|recomend|sugest|fome|comer)/.test(q)){
-        var dp = findDish("picanha"), ds = findDish("salmão"); return "Minha recomendação de hoje: a Picanha na Brasa (" + (dp ? money(dp.price) : "R$ 89,90") + "), que acompanha arroz, farofa e vinagrete. Se quiser algo mais leve, o Salmão Grelhado (" + (ds ? money(ds.price) : "") + ") está impecável. Toque no prato no cardápio pra escolher o ponto e os acréscimos.";
+        var act = []; for (var j=0;j<DISHES.length;j++){ if (DISHES[j].active) act.push(DISHES[j]); }
+        if (!act.length) return "Hoje o cardápio está sendo atualizado — dá uma olhada nas categorias pra ver o que tem. 😉";
+        var rec = act[0];
+        return "Minha recomendação de hoje: " + rec.name + " (" + money(rec.price) + "). Toque no prato no cardápio pra ver os detalhes e os acréscimos. 😋";
       }
-      if (/(horário|horario|abre|fecha|funcionamento)/.test(q)){ return "Funcionamos de terça a domingo, das 11h às 23h. Às segundas a casa fecha. O rodízio é aos fins de semana. ⏰"; }
+      if (/(horário|horario|abre|fecha|funcionamento)/.test(q)){ return "Funcionamos " + settings.hours + "." + (settings.rodizioOn ? " O rodízio é aos fins de semana. ⏰" : " ⏰"); }
       if (/(delivery|entrega|retirada)/.test(q)){ return "Aqui na mesa, o pedido sai direto pra cozinha. 🍽️ Pra delivery ou retirada, chama a gente no WhatsApp " + WA_DISPLAY + ": lá o atendente pergunta o endereço e a forma de pagamento e libera o cardápio pra você montar o pedido."; }
       if (/(pagamento|pix|cartão|cartao|pagar)/.test(q)){ return "Aceitamos Pix, cartão de crédito e débito e dinheiro. O pagamento é feito na mesa ou no balcão, depois que você come — sem pressa. 💳"; }
       if (/(whats|zap|telefone|número|numero)/.test(q)){ return "Nosso WhatsApp é o " + WA_DISPLAY + ". Por lá, o atendente virtual passa as informações e libera o link deste cardápio pra você montar o pedido — ele cai na mesma cozinha daqui. 📱"; }
@@ -1633,9 +1667,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (/(pedido|pedir|quero|fome)/.test(q)){ waAskOrderStart(); return; }
       if (/(delivery|entrega|retirada)/.test(q)){ waSay("Atendemos dos dois jeitos: retirada no balcão e delivery. 🛵", false); waAskOrderStart(); return; }
       if (/(humano|atendente|pessoa|falar com alguém|falar com alguem)/.test(q)){ waSay("Sem problema! Vou transferir sua conversa para um atendente da casa. Só um instante, por favor. 🙋", false); return; }
-      if (/(oi|olá|ola|boa noite|boa tarde|bom dia)/.test(q)){ waSay("Olá! 😊 Quer ver o cardápio, saber dos horários ou do rodízio? É só me falar.", false); return; }
+      if (/(oi|olá|ola|boa noite|boa tarde|bom dia)/.test(q)){ waSay(settings.rodizioOn ? "Olá! 😊 Quer ver o cardápio, saber dos horários ou do rodízio? É só me falar." : "Olá! 😊 Quer ver o cardápio ou saber dos horários? É só me falar.", false); return; }
       if (/(obrigad|valeu)/.test(q)){ waSay("Por nada! Bom apetite e até logo. 🍽️", false); return; }
-      waSay("Entendi! Posso te ajudar com o cardápio, horários, rodízio e pagamentos. Se quiser montar um pedido, te libero o link do cardápio — é o jeito mais rápido. É só pedir. 😉", false);
+      waSay(settings.rodizioOn ? "Entendi! Posso te ajudar com o cardápio, horários, rodízio e pagamentos. Se quiser montar um pedido, te libero o link do cardápio — é o jeito mais rápido. É só pedir. 😉" : "Entendi! Posso te ajudar com o cardápio, horários e pagamentos. Se quiser montar um pedido, te libero o link do cardápio — é o jeito mais rápido. É só pedir. 😉", false);
     }
     $("#waForm").addEventListener("submit", function(e){
       e.preventDefault();
